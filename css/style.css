@@ -1330,3 +1330,19 @@ img, svg { max-width: 100%; }
   .topbar .brand strong { display: block; font-size: 0.98rem; }
   .tool-actions { grid-template-columns: minmax(0, 1fr) auto; }
 }
+
+/* Ikon tema harus persis di tengah tombolnya. */
+.theme-toggle {
+  align-items: center;
+  justify-content: center;
+}
+#themeIcon {
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+#themeIcon .icon {
+  display: block;
+  vertical-align: 0;
+}
+.icon-button .icon { display: block; }
