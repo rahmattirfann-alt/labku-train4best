@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="LabKu — aplikasi web peminjaman alat laboratorium kampus." />
   <title>LabKu — Peminjaman Alat Lab Kampus</title>
+  <script>
+    // Terapkan tema tersimpan sebelum halaman digambar agar tidak berkedip.
+    try {
+      const savedTheme = localStorage.getItem("labku-theme");
+      if (savedTheme === "dark" || savedTheme === "light") {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch (error) {
+      document.documentElement.dataset.theme = "light";
+    }
+  </script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -22,6 +33,10 @@
       <a href="#pinjam">Pinjam</a>
       <a href="#riwayat">Riwayat</a>
     </nav>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false">
+      <span id="themeIcon" aria-hidden="true">🌙</span>
+      <span id="themeLabel">Mode Gelap</span>
+    </button>
   </header>
 
   <main>
@@ -33,11 +48,24 @@
           LabKu membantu mahasiswa melihat stok alat, mengajukan peminjaman,
           dan memantau pengembalian dalam satu halaman web.
         </p>
+
+        <form id="heroSearchForm" class="hero-search" role="search">
+          <label class="sr-only" for="heroSearchInput">Cari alat dari halaman utama</label>
+          <input
+            id="heroSearchInput"
+            type="search"
+            placeholder="Cari router, laptop, kamera..."
+            autocomplete="off"
+          />
+          <button class="button primary" type="submit">Cari Alat</button>
+        </form>
+
         <div class="hero-actions">
           <a class="button primary" href="#pinjam">Ajukan Peminjaman</a>
           <a class="button ghost" href="#alat">Lihat Alat Tersedia</a>
         </div>
       </div>
+
       <div class="hero-card" aria-label="Ringkasan singkat">
         <span class="hero-card-label">Status hari ini</span>
         <strong id="heroAvailable">-</strong>
@@ -78,6 +106,19 @@
           <small>melewati tanggal kembali</small>
         </article>
       </div>
+
+      <div class="charts-grid">
+        <article class="card chart-card">
+          <h3>Stok Tersedia per Kategori</h3>
+          <p>Perbandingan unit yang siap dipinjam dari total stok tiap kategori.</p>
+          <div id="categoryChart" class="bar-chart"></div>
+        </article>
+        <article class="card chart-card">
+          <h3>Alat Paling Sering Dipinjam</h3>
+          <p>Diurutkan dari jumlah seluruh riwayat peminjaman.</p>
+          <div id="popularChart" class="bar-chart"></div>
+        </article>
+      </div>
     </section>
 
     <section id="alat" class="section" aria-labelledby="toolsTitle">
@@ -93,28 +134,27 @@
           <span class="sr-only">Cari alat</span>
           <input id="searchInput" type="search" placeholder="Cari nama alat..." autocomplete="off" />
         </label>
-        <label>
-          <span class="sr-only">Filter kategori</span>
-          <select id="categoryFilter">
-            <option value="semua">Semua Kategori</option>
-            <option value="Komputer">Komputer</option>
-            <option value="Jaringan">Jaringan</option>
-            <option value="Elektronik">Elektronik</option>
-            <option value="Multimedia">Multimedia</option>
-          </select>
-        </label>
-        <label>
-          <span class="sr-only">Filter ketersediaan</span>
-          <select id="availabilityFilter">
-            <option value="semua">Semua Status</option>
-            <option value="tersedia">Tersedia</option>
-            <option value="habis">Habis Dipinjam</option>
-          </select>
-        </label>
+      </div>
+
+      <div class="filter-group" aria-label="Filter kategori alat">
+        <span class="filter-label">Kategori</span>
+        <div id="categoryChips" class="chip-row"></div>
+      </div>
+      <div class="filter-group" aria-label="Filter ketersediaan alat">
+        <span class="filter-label">Status</span>
+        <div id="availabilityChips" class="chip-row"></div>
       </div>
 
       <div id="toolGrid" class="tool-grid"></div>
-      <p id="toolEmpty" class="empty-state" hidden>Tidak ada alat yang cocok dengan pencarian/filter kamu.</p>
+      <div id="toolEmpty" class="empty-state" hidden>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="28" cy="28" r="16"></circle>
+          <path d="m40 40 12 12"></path>
+          <path d="M22 28h12"></path>
+        </svg>
+        <strong>Alat tidak ditemukan</strong>
+        <span>Coba kata kunci atau filter lain ya.</span>
+      </div>
     </section>
 
     <section id="pinjam" class="section split" aria-labelledby="borrowTitle">
@@ -122,50 +162,120 @@
         <p class="eyebrow">Formulir</p>
         <h2 id="borrowTitle">Ajukan Peminjaman</h2>
         <p class="muted">
-          Isi data di samping. Stok alat akan berkurang otomatis dan data
-          tersimpan di browser memakai <code>localStorage</code>.
+          Isi formulir tiga langkah di samping. Stok alat akan berkurang
+          otomatis dan data tersimpan di browser memakai
+          <code>localStorage</code>.
         </p>
         <ul class="check-list">
-          <li>Validasi nama, NIM, dan tanggal kembali</li>
-          <li>Pilihan alat hanya menampilkan stok yang tersedia</li>
-          <li>Status terlambat terdeteksi otomatis</li>
+          <li>Klik tombol Pinjam di kartu alat untuk memilih otomatis</li>
+          <li>Error ditampilkan tepat di bawah field yang salah</li>
+          <li>Ringkasan peminjaman muncul sebelum data disimpan</li>
+          <li>Status H-1 dan keterlambatan terdeteksi otomatis</li>
         </ul>
       </div>
 
       <form id="borrowForm" class="card form-card" novalidate>
-        <label>
-          Nama Mahasiswa
-          <input id="borrowerName" name="borrowerName" type="text" placeholder="Contoh: Rahmat Irfan" required />
-        </label>
+        <ol class="stepper" aria-label="Langkah formulir peminjaman">
+          <li data-step-indicator="1" class="active"><span>1</span>Data Mahasiswa</li>
+          <li data-step-indicator="2"><span>2</span>Pilih Alat</li>
+          <li data-step-indicator="3"><span>3</span>Tanggal &amp; Konfirmasi</li>
+        </ol>
 
-        <label>
-          NIM
-          <input id="borrowerId" name="borrowerId" type="text" inputmode="numeric" placeholder="Contoh: 422510175" required />
-        </label>
-
-        <label>
-          Alat yang Dipinjam
-          <select id="toolSelect" name="toolId" required></select>
-        </label>
-
-        <div class="form-row">
+        <section class="form-step active" data-step="1" aria-label="Langkah 1 data mahasiswa">
           <label>
-            Tanggal Pinjam
-            <input id="borrowDate" name="borrowDate" type="date" required />
+            Nama Mahasiswa
+            <input
+              id="borrowerName"
+              name="borrowerName"
+              type="text"
+              placeholder="Contoh: Rahmat Irfan"
+              autocomplete="name"
+              aria-describedby="errorBorrowerName"
+              required
+            />
+            <small id="errorBorrowerName" class="field-error" hidden></small>
           </label>
+
           <label>
-            Tanggal Kembali
-            <input id="returnDate" name="returnDate" type="date" required />
+            NIM
+            <input
+              id="borrowerId"
+              name="borrowerId"
+              type="text"
+              inputmode="numeric"
+              placeholder="Contoh: 422510175"
+              aria-describedby="errorBorrowerId"
+              required
+            />
+            <small id="errorBorrowerId" class="field-error" hidden></small>
           </label>
+        </section>
+
+        <section class="form-step" data-step="2" aria-label="Langkah 2 pilih alat" hidden>
+          <label>
+            Alat yang Dipinjam
+            <select
+              id="toolSelect"
+              name="toolId"
+              aria-describedby="errorToolSelect"
+              required
+            ></select>
+            <small id="errorToolSelect" class="field-error" hidden></small>
+          </label>
+
+          <label>
+            Keperluan
+            <textarea
+              id="purpose"
+              name="purpose"
+              rows="3"
+              placeholder="Contoh: Praktikum konfigurasi router"
+              aria-describedby="errorPurpose"
+              required
+            ></textarea>
+            <small id="errorPurpose" class="field-error" hidden></small>
+          </label>
+        </section>
+
+        <section class="form-step" data-step="3" aria-label="Langkah 3 tanggal dan konfirmasi" hidden>
+          <div class="form-row">
+            <label>
+              Tanggal Pinjam
+              <input
+                id="borrowDate"
+                name="borrowDate"
+                type="date"
+                aria-describedby="errorBorrowDate"
+                required
+              />
+              <small id="errorBorrowDate" class="field-error" hidden></small>
+            </label>
+            <label>
+              Tanggal Kembali
+              <input
+                id="returnDate"
+                name="returnDate"
+                type="date"
+                aria-describedby="errorReturnDate"
+                required
+              />
+              <small id="errorReturnDate" class="field-error" hidden></small>
+            </label>
+          </div>
+
+          <div class="summary-box" aria-live="polite">
+            <h3>Ringkasan Peminjaman</h3>
+            <dl id="borrowSummary"></dl>
+          </div>
+        </section>
+
+        <div class="form-actions">
+          <button id="prevStepButton" class="button ghost" type="button" hidden>Kembali</button>
+          <button id="nextStepButton" class="button primary" type="button">Lanjut</button>
+          <button id="submitBorrowButton" class="button primary" type="submit" hidden>
+            Simpan Peminjaman
+          </button>
         </div>
-
-        <label>
-          Keperluan
-          <textarea id="purpose" name="purpose" rows="3" placeholder="Contoh: Praktikum konfigurasi router" required></textarea>
-        </label>
-
-        <p id="formError" class="form-error" role="alert" hidden></p>
-        <button class="button primary full" type="submit">Simpan Peminjaman</button>
       </form>
     </section>
 
@@ -175,15 +285,11 @@
           <p class="eyebrow">Monitoring</p>
           <h2 id="historyTitle">Riwayat Peminjaman</h2>
         </div>
-        <label>
-          <span class="sr-only">Filter status peminjaman</span>
-          <select id="loanFilter">
-            <option value="semua">Semua Status</option>
-            <option value="dipinjam">Sedang Dipinjam</option>
-            <option value="terlambat">Terlambat</option>
-            <option value="kembali">Sudah Kembali</option>
-          </select>
-        </label>
+      </div>
+
+      <div class="filter-group" aria-label="Filter status peminjaman">
+        <span class="filter-label">Status</span>
+        <div id="loanChips" class="chip-row"></div>
       </div>
 
       <div class="table-wrap card">
@@ -200,7 +306,17 @@
           </thead>
           <tbody id="loanTableBody"></tbody>
         </table>
-        <p id="loanEmpty" class="empty-state" hidden>Belum ada data peminjaman untuk filter ini.</p>
+      </div>
+
+      <div id="loanCards" class="loan-cards"></div>
+
+      <div id="loanEmpty" class="empty-state" hidden>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="14" y="10" width="36" height="44" rx="5"></rect>
+          <path d="M23 24h18M23 33h18M23 42h10"></path>
+        </svg>
+        <strong>Belum ada data peminjaman</strong>
+        <span>Tidak ada data untuk filter status ini.</span>
       </div>
     </section>
   </main>
@@ -210,7 +326,11 @@
     <span>Projek web HTML, CSS, dan JavaScript untuk pelatihan Train4best.</span>
   </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMessage"></span>
+    <button id="toastUndoButton" type="button" hidden>Urungkan</button>
+  </div>
+
   <script src="js/app.js"></script>
 </body>
 </html>

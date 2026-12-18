@@ -11,15 +11,25 @@ yang terlambat secara otomatis.
 ## Fitur
 
 - Dashboard total alat, stok tersedia, alat dipinjam, dan keterlambatan
-- Katalog alat laboratorium
-- Pencarian alat berdasarkan nama
-- Filter kategori dan ketersediaan
-- Form peminjaman dengan validasi nama, NIM, alat, tanggal, dan keperluan
+- Grafik stok tersedia per kategori dan alat paling sering dipinjam
+- Katalog alat laboratorium dengan ikon visual untuk setiap alat
+- Tombol **Pinjam Alat Ini** pada kartu alat yang langsung memilih alat
+  di formulir
+- Pencarian alat dari hero dan katalog
+- Filter kategori, ketersediaan, dan status berbentuk chip
+- Form peminjaman tiga langkah: data mahasiswa, pilih alat, lalu
+  tanggal dan konfirmasi
+- Error validasi ditampilkan di bawah field yang salah
+- Ringkasan peminjaman sebelum data disimpan
 - Stok tersedia berkurang otomatis saat alat dipinjam
-- Riwayat peminjaman dengan status **Sedang Dipinjam**, **Terlambat**,
-  dan **Sudah Kembali**
-- Tombol tandai kembali dan hapus data
-- Filter riwayat berdasarkan status
+- Status peminjaman yang rinci, termasuk **Kembali Besok (H-1)** dan
+  **Terlambat sekian hari**
+- Riwayat berbentuk tabel di laptop dan kartu di HP
+- Tombol tandai kembali, hapus data, dan urungkan penghapusan
+- Animasi angka dashboard, hover kartu, dan empty state berilustrasi
+- Mode terang/gelap yang tersimpan di browser
+- Tombol dan area sentuh minimal 44px, fokus keyboard terlihat, dan
+  status memakai ikon plus teks
 - Data tersimpan di browser menggunakan `localStorage`
 - Tampilan responsif untuk laptop dan HP
 - Tombol reset untuk mengembalikan data demo
