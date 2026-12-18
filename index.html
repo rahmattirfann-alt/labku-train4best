@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
-  <link rel="stylesheet" href="css/style.css?v=14" />
+  <link rel="stylesheet" href="css/style.css?v=15" />
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -41,7 +41,7 @@
   <aside class="sidebar" aria-label="Menu LabKu">
     <a class="brand" href="index.html" aria-label="LabKu">
       <img class="brand-logo" src="assets/logo.svg?v=2" alt="" width="44" height="44" />
-      <span><strong>LabKu</strong><small>Computer Lab</small></span>
+      <span><strong>LabKu</strong><small>Peminjaman Alat Lab</small></span>
     </a>
     <nav class="side-nav" aria-label="Navigasi sidebar">
       <a class="active" aria-current="page" href="index.html"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"/></svg> Dashboard</a>
@@ -53,7 +53,7 @@
     <button id="sidebarCommandButton" class="sidebar-search" type="button">
       <span>Cari cepat</span><kbd>Ctrl K</kbd>
     </button>
-    <p class="sidebar-note">Sistem peminjaman alat lab kampus untuk projek Train4best.</p>
+    <p class="sidebar-note">Sistem peminjaman alat laboratorium kampus.</p>
   </aside>
 
   <div class="app-shell">
@@ -89,7 +89,7 @@
   <main>
     <section class="hero">
       <div>
-        <p class="eyebrow">Projek Pelatihan Pemrograman Web Train4best</p>
+        <p class="eyebrow">Sistem Peminjaman Alat Laboratorium Kampus</p>
         <h1>Pinjam alat lab tanpa drama antre dan catat manual.</h1>
         <p class="hero-text">
           LabKu membantu mahasiswa melihat stok alat, mengajukan peminjaman,
@@ -188,9 +188,40 @@
     </section>
   </main>
 
-  <footer>
-    <strong>LabKu</strong>
-    <span>Projek web HTML, CSS, dan JavaScript untuk pelatihan Train4best.</span>
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="footer-logo" href="index.html" aria-label="LabKu - Beranda">
+          <img class="brand-logo" src="assets/logo.svg?v=2" alt="" width="44" height="44" />
+          <span><strong>LabKu</strong><small>Peminjaman Alat Lab</small></span>
+        </a>
+        <p>Sistem peminjaman alat laboratorium kampus untuk membantu mahasiswa dan pengelola lab memantau stok, jadwal, dan riwayat peminjaman.</p>
+      </div>
+      <nav class="footer-column" aria-label="Navigasi footer">
+        <h2>Navigasi</h2>
+        <a href="index.html">Dashboard</a>
+        <a href="kalender.html">Kalender</a>
+        <a href="alat.html">Katalog Alat</a>
+        <a href="riwayat.html">Riwayat</a>
+      </nav>
+      <div class="footer-column">
+        <h2>Layanan</h2>
+        <a href="alat.html">Lihat Ketersediaan Alat</a>
+        <a href="pinjam.html">Ajukan Peminjaman</a>
+        <a href="kalender.html">Jadwal Pengembalian</a>
+        <a href="riwayat.html">Status Peminjaman</a>
+      </div>
+      <div class="footer-column">
+        <h2>Akun</h2>
+        <a href="login.html">Masuk</a>
+        <a href="register.html">Daftar Mahasiswa</a>
+        <a href="admin.html">Panel Admin</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 LabKu. Seluruh hak cipta dilindungi.</span>
+      <span>Sistem Peminjaman Alat Laboratorium Kampus</span>
+    </div>
   </footer>
   </div>
 
@@ -218,6 +249,6 @@
     <button id="toastUndoButton" type="button" hidden>Urungkan</button>
   </div>
 
-  <script src="js/app.js?v=14"></script>
+  <script src="js/app.js?v=15"></script>
 </body>
 </html>

@@ -1338,40 +1338,39 @@ function setupUserChrome() {
   }
   const topbarActions = document.querySelector(".topbar-actions");
   const searchButton = document.querySelector("#commandButton");
-  if (topbarActions && !document.querySelector(".user-chip")) {
-    const displayName = sessionUser?.name || "Lihat-lihat dulu";
-    const initials = sessionUser
-      ? displayName
-          .trim()
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((part) => part.charAt(0).toUpperCase())
-          .join("")
-      : "T";
-    const accountDetail = sessionUser
-      ? [
-          isAdmin ? "Admin" : "Mahasiswa",
-          sessionUser.nim || (sessionUser.username ? `@${sessionUser.username}` : ""),
-        ].filter(Boolean).join(" · ")
-      : "Login untuk pinjam alat";
+  if (topbarActions && isGuest && !document.querySelector(".guest-login-button")) {
+    const loginButton = document.createElement("a");
+    loginButton.className = "guest-login-button";
+    loginButton.href = `login.html?next=${encodeURIComponent(currentPage)}`;
+    loginButton.textContent = "Masuk";
+    if (searchButton?.parentElement === topbarActions) {
+      searchButton.after(loginButton);
+    } else {
+      topbarActions.prepend(loginButton);
+    }
+  } else if (topbarActions && sessionUser && !document.querySelector(".user-chip")) {
+    const displayName = sessionUser.name;
+    const initials = displayName
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("");
+    const accountDetail = [
+      isAdmin ? "Admin" : "Mahasiswa",
+      sessionUser.nim || (sessionUser.username ? `@${sessionUser.username}` : ""),
+    ].filter(Boolean).join(" · ");
     const chip = document.createElement("section");
     chip.className = "user-chip";
-    chip.setAttribute(
-      "aria-label",
-      sessionUser
-        ? `Akun aktif: ${displayName}, ${accountDetail}`
-        : "Mode tamu. Login untuk mengajukan peminjaman.",
-    );
+    chip.setAttribute("aria-label", `Akun aktif: ${displayName}, ${accountDetail}`);
     chip.innerHTML = `
       <span class="user-avatar" aria-hidden="true">${escapeHtml(initials)}</span>
       <span class="user-meta">
-        <small class="user-eyebrow">${sessionUser ? "Akun aktif" : "Mode tamu"}</small>
+        <small class="user-eyebrow">Akun aktif</small>
         <strong>${escapeHtml(displayName)}</strong>
         <small>${escapeHtml(accountDetail)}</small>
       </span>
-      ${sessionUser
-        ? '<button class="mini-button logout-button" type="button" id="logoutButton">Keluar</button>'
-        : `<a class="mini-button logout-button login-button" href="login.html?next=${encodeURIComponent(currentPage)}">Masuk</a>`}`;
+      <button class="mini-button logout-button" type="button" id="logoutButton">Keluar</button>`;
     if (searchButton?.parentElement === topbarActions) {
       searchButton.after(chip);
     } else {

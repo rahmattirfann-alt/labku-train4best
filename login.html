@@ -15,14 +15,14 @@
         localStorage.getItem("labku-theme-v2") === "light" ? "light" : "dark";
     } catch {}
   </script>
-  <link rel="stylesheet" href="css/style.css?v=14" />
+  <link rel="stylesheet" href="css/style.css?v=15" />
 </head>
 <body class="landing-body">
   <main class="landing">
     <section class="landing-hero">
       <a class="brand" href="index.html" aria-label="LabKu">
         <img class="brand-logo" src="assets/logo.svg?v=2" alt="" width="52" height="52" />
-        <span><strong>LabKu</strong><small>Computer Lab</small></span>
+        <span><strong>LabKu</strong><small>Peminjaman Alat Lab</small></span>
       </a>
       <p class="eyebrow">Sistem Peminjaman Alat Lab Kampus</p>
       <h1>Pinjam alat lab tanpa drama antre dan catat manual.</h1>
@@ -59,9 +59,45 @@
         <button id="loginSubmit" class="button primary login-submit" type="submit">Masuk ke LabKu</button>
       </form>
 
-      <p class="auth-switch">Belum punya akun? <a id="registerLink" href="register.html">Daftar sebagai mahasiswa</a><br /><a href="index.html">Kembali lihat-lihat dulu</a></p>
+      <p class="auth-switch">Belum punya akun? <a id="registerLink" href="register.html">Daftar sebagai mahasiswa</a><br /><a href="index.html">Kembali ke halaman utama</a></p>
     </section>
   </main>
-  <script src="js/login.js?v=14"></script>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="footer-logo" href="index.html" aria-label="LabKu - Beranda">
+          <img class="brand-logo" src="assets/logo.svg?v=2" alt="" width="44" height="44" />
+          <span><strong>LabKu</strong><small>Peminjaman Alat Lab</small></span>
+        </a>
+        <p>Sistem peminjaman alat laboratorium kampus untuk membantu mahasiswa dan pengelola lab memantau stok, jadwal, dan riwayat peminjaman.</p>
+      </div>
+      <nav class="footer-column" aria-label="Navigasi footer">
+        <h2>Navigasi</h2>
+        <a href="index.html">Dashboard</a>
+        <a href="kalender.html">Kalender</a>
+        <a href="alat.html">Katalog Alat</a>
+        <a href="riwayat.html">Riwayat</a>
+      </nav>
+      <div class="footer-column">
+        <h2>Layanan</h2>
+        <a href="alat.html">Lihat Ketersediaan Alat</a>
+        <a href="pinjam.html">Ajukan Peminjaman</a>
+        <a href="kalender.html">Jadwal Pengembalian</a>
+        <a href="riwayat.html">Status Peminjaman</a>
+      </div>
+      <div class="footer-column">
+        <h2>Akun</h2>
+        <a href="login.html">Masuk</a>
+        <a href="register.html">Daftar Mahasiswa</a>
+        <a href="admin.html">Panel Admin</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 LabKu. Seluruh hak cipta dilindungi.</span>
+      <span>Sistem Peminjaman Alat Laboratorium Kampus</span>
+    </div>
+  </footer>
+  <script src="js/login.js?v=15"></script>
 </body>
 </html>

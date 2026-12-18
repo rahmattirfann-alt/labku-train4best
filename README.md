@@ -1,8 +1,7 @@
 # LabKu — Sistem Peminjaman Alat Lab Kampus
 
-LabKu adalah aplikasi web sederhana untuk mengelola peminjaman alat
-laboratorium kampus. Projek ini dibuat untuk pelatihan pemrograman web
-di **Train4best**.
+LabKu adalah aplikasi web untuk mengelola peminjaman alat
+laboratorium kampus secara terpusat dan efisien.
 
 Mahasiswa dapat melihat stok alat, mencari alat, mengajukan peminjaman,
 dan memantau status pengembalian. Sistem juga mendeteksi peminjaman
@@ -38,8 +37,10 @@ yang terlambat secara otomatis.
 - Halaman login di `login.html` dengan dua peran: mahasiswa dan admin
 - Pendaftaran akun mahasiswa di `register.html` (nama, NIM, username,
   password); akun admin tidak bisa daftar bebas
-- Informasi akun aktif atau mode tamu tampil jelas di samping pencarian
-  cepat, lengkap dengan tombol masuk/keluar
+- Informasi akun aktif tampil jelas di samping pencarian cepat;
+  pengunjung yang belum masuk hanya melihat tombol **Masuk**
+- Footer profesional dengan navigasi, layanan, akun, dan hak cipta
+  tampil di setiap halaman
 - Setiap menu punya halaman sendiri: `index.html` (Dashboard),
   `kalender.html`, `alat.html`, `pinjam.html`, `riwayat.html`,
   dan `admin.html` (Panel Admin, khusus admin)
@@ -88,7 +89,7 @@ Di GitHub Pages aplikasi tetap bisa dibuka sebagai demo lokal.
 ### Menjalankan database PHP + MySQL di XAMPP
 
 1. Nyalakan **Apache** dan **MySQL** di XAMPP.
-2. Salin folder projek ke `C:\xampp\htdocs\labku-train4best`.
+2. Salin folder aplikasi ke `C:\xampp\htdocs\labku-train4best`.
 3. Buka `http://localhost/phpmyadmin`, lalu impor file `database.sql`.
 4. Buka `http://localhost/labku-train4best`. Halaman utama langsung
    tampil sebagai tamu; login diminta saat mengajukan peminjaman.
@@ -100,7 +101,7 @@ atur kredensial lewat environment variable `DB_HOST`, `DB_PORT`,
 
 ### Menggunakan VS Code Live Server
 
-1. Buka folder projek di Visual Studio Code.
+1. Buka folder aplikasi di Visual Studio Code.
 2. Pasang extension **Live Server**.
 3. Klik kanan `index.html`.
 4. Pilih **Open with Live Server**.
@@ -160,7 +161,7 @@ Penjelasan file:
 - `css/style.css` — tampilan, warna, layout, dan responsivitas
 - `js/app.js` — logika peminjaman, filter, validasi, koneksi API PHP,
   dan fallback demo `localStorage`
-- `README.md` — dokumentasi projek
+- `README.md` — dokumentasi aplikasi
 
 ## Cara Kerja Singkat
 
@@ -181,11 +182,11 @@ Penjelasan file:
 
 ### Hosting PHP + MySQL (versi database penuh)
 
-1. Unggah seluruh file projek ke hosting yang mendukung PHP dan MySQL.
+1. Unggah seluruh file aplikasi ke hosting yang mendukung PHP dan MySQL.
 2. Buat database MySQL di panel hosting.
 3. Impor `database.sql` melalui phpMyAdmin.
 4. Atur environment variable database sesuai kredensial hosting.
-5. Buka domain projek dan pastikan halaman utama langsung tampil
+5. Buka domain aplikasi dan pastikan halaman utama langsung tampil
    sebagai tamu, lalu coba login saat mengajukan peminjaman.
 
 ### GitHub Pages (mode demo)
@@ -218,8 +219,7 @@ https://rahmattirfann-alt.github.io/labku-train4best/
 ## Pembuat
 
 **Rahmat Irfan**  
-Mahasiswa STTI NIIT I-Tech  
-Projek pelatihan pemrograman web Train4best
+Mahasiswa STTI NIIT I-Tech
 
 
 ## Akun Login
