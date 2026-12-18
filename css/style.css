@@ -1313,3 +1313,20 @@ img, svg { max-width: 100%; }
   .stepper li { font-size: 0.68rem; }
   .footer-main { grid-template-columns: 1fr 1fr; }
 }
+
+@media (max-width: 820px) {
+  .app-shell { padding-bottom: calc(11rem + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 680px) {
+  .footer-bottom { justify-items: center; text-align: center; }
+  .footer-bottom span { width: 100%; text-align: center; }
+  .loan-card-head .borrower-cell { flex: 1 1 auto; }
+  .loan-card-head .badge {
+    padding: 0.25rem 0.55rem;
+    font-size: 0.72rem;
+  }
+}
+@media (max-width: 400px) {
+  .topbar .brand strong { display: block; font-size: 0.98rem; }
+  .tool-actions { grid-template-columns: minmax(0, 1fr) auto; }
+}
