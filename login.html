@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Masuk — LabKu</title>
+  <meta name="description" content="LabKu — sistem peminjaman alat lab kampus. Masuk sebagai mahasiswa atau admin." />
+  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    try {
+      document.documentElement.dataset.theme =
+        localStorage.getItem("labku-theme-v2") === "light" ? "light" : "dark";
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="css/style.css?v=8" />
+</head>
+<body class="landing-body">
+  <main class="landing">
+    <section class="landing-hero">
+      <a class="brand" href="login.html" aria-label="LabKu">
+        <img class="brand-logo" src="assets/logo.svg?v=2" alt="" width="52" height="52" />
+        <span><strong>LabKu</strong><small>Midnight Lab</small></span>
+      </a>
+      <p class="eyebrow">Sistem Peminjaman Alat Lab Kampus</p>
+      <h1>Pinjam alat lab tanpa drama antre dan catat manual.</h1>
+      <p class="landing-copy">
+        Dashboard stok real-time, katalog alat, form peminjaman bertahap,
+        kalender pengembalian, dan riwayat lengkap — satu aplikasi buat
+        mahasiswa dan admin lab.
+      </p>
+      <ul class="landing-features">
+        <li><strong>Mahasiswa</strong> — lihat stok, pinjam alat, pantau jadwal kembali.</li>
+        <li><strong>Admin</strong> — kelola data alat, tandai pengembalian, unduh laporan.</li>
+        <li><strong>Database MySQL</strong> — data tersimpan rapi lewat API PHP.</li>
+      </ul>
+    </section>
+
+    <section class="login-card" aria-labelledby="loginTitle">
+      <h2 id="loginTitle">Masuk ke LabKu</h2>
+      <div class="role-tabs" role="tablist" aria-label="Pilih peran">
+        <button type="button" role="tab" data-role-tab="user" aria-selected="true">Mahasiswa</button>
+        <button type="button" role="tab" data-role-tab="admin" aria-selected="false">Admin</button>
+      </div>
+      <p id="loginHint" class="login-hint">Masuk sebagai mahasiswa untuk meminjam alat lab.</p>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" required placeholder="cth. rahmat" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Password kamu" />
+        </div>
+        <p id="loginError" class="field-error" role="alert" hidden></p>
+        <button id="loginSubmit" class="button primary login-submit" type="submit">Masuk ke LabKu</button>
+      </form>
+
+      <div class="demo-accounts">
+        <p>Akun demo buat presentasi (klik buat mengisi otomatis):</p>
+        <div class="demo-account-buttons">
+          <button type="button" class="button ghost" data-fill-account="user">Mahasiswa: rahmat / user123</button>
+          <button type="button" class="button ghost" data-fill-account="admin">Admin: admin / admin123</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="js/login.js?v=8"></script>
+</body>
+</html>

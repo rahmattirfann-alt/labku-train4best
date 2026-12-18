@@ -6,6 +6,22 @@
 const STORAGE_KEY = "labku-loans-v1";
 const THEME_KEY = "labku-theme-v2";
 const API_BASE = window.LABKU_API_BASE || "api.php";
+const SESSION_KEY = "labku-session-v1";
+const TOOLS_KEY = "labku-tools-v1";
+
+function currentUser() {
+  try {
+    return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
+
+const sessionUser = currentUser();
+if (!sessionUser) {
+  window.location.replace("login.html");
+}
+const isAdmin = sessionUser?.role === "admin";
 let apiMode = false;
 
 let tools = [
@@ -50,6 +66,22 @@ const loanOptions = [
   { value: "terlambat", label: "Terlambat", icon: "alert" },
   { value: "kembali", label: "Sudah Kembali", icon: "check" },
 ];
+
+try {
+  const savedTools = JSON.parse(localStorage.getItem(TOOLS_KEY) || "null");
+  if (Array.isArray(savedTools) && savedTools.length) tools = savedTools;
+} catch {
+  // Pakai data alat bawaan.
+}
+
+function saveToolsDemo() {
+  if (apiMode) return;
+  try {
+    localStorage.setItem(TOOLS_KEY, JSON.stringify(tools));
+  } catch {
+    // Abaikan bila localStorage tidak tersedia.
+  }
+}
 
 const toolSpecs = {
   laptop: "Intel Core i5, RAM 16 GB, SSD 512 GB",
@@ -542,8 +574,8 @@ function statusBadge(loan) {
 function loanActions(loan) {
   return `
     <div class="row-actions">
-      ${loan.returned ? "" : `<button class="mini-button return" type="button" data-action="return" data-id="${loan.id}">${icon("check", "icon icon-small")} Tandai Kembali</button>`}
-      <button class="mini-button delete" type="button" data-action="delete" data-id="${loan.id}">Hapus</button>
+      ${isAdmin && !loan.returned ? `<button class="mini-button return" type="button" data-action="return" data-id="${loan.id}">${icon("check", "icon icon-small")} Tandai Kembali</button>` : ""}
+      ${isAdmin ? `<button class="mini-button delete" type="button" data-action="delete" data-id="${loan.id}">Hapus</button>` : ""}
     </div>
   `;
 }
@@ -1237,6 +1269,151 @@ on(elements.resetButton, "click", () => {
   showToast("Data demo berhasil direset.");
 });
 
+function renderAdmin() {
+  const tableBody = document.querySelector("#adminToolTableBody");
+  if (!tableBody) return;
+  if (!isAdmin) {
+    window.location.replace("index.html");
+    return;
+  }
+  document.querySelector("#adminStatTools").textContent = tools.length;
+  document.querySelector("#adminStatUnits").textContent = tools.reduce((sum, t) => sum + t.total, 0);
+  document.querySelector("#adminStatActive").textContent = loans.filter((l) => !l.returned).length;
+  document.querySelector("#adminStatOverdue").textContent = loans.filter((l) => loanStatus(l) === "terlambat").length;
+  tableBody.innerHTML = tools.map((tool) => `
+    <tr>
+      <td><strong>${escapeHtml(tool.name)}</strong><br><small>${escapeHtml(tool.description || "")}</small></td>
+      <td>${escapeHtml(tool.category)}</td>
+      <td>${availableStock(tool)} / ${tool.total}</td>
+      <td>${escapeHtml(tool.condition)}</td>
+      <td>
+        <button class="mini-button" type="button" data-admin-edit="${tool.id}">Edit</button>
+        <button class="mini-button delete" type="button" data-admin-delete="${tool.id}">Hapus</button>
+      </td>
+    </tr>`).join("");
+}
+
+function setupUserChrome() {
+  const nav = document.querySelector(".side-nav");
+  if (nav && isAdmin && !nav.querySelector('a[href="admin.html"]')) {
+    const link = document.createElement("a");
+    link.href = "admin.html";
+    if (window.location.pathname.endsWith("admin.html")) {
+      link.className = "active";
+      link.setAttribute("aria-current", "page");
+    }
+    link.innerHTML = `${icon("dashboard")} Panel Admin`;
+    nav.appendChild(link);
+  }
+  const sidebar = document.querySelector(".sidebar");
+  if (sidebar && sessionUser && !document.querySelector(".user-chip")) {
+    const chip = document.createElement("div");
+    chip.className = "user-chip";
+    chip.innerHTML = `
+      <span class="user-avatar">${escapeHtml(sessionUser.name.trim().charAt(0).toUpperCase())}</span>
+      <span class="user-meta"><strong>${escapeHtml(sessionUser.name)}</strong>
+      <small>${isAdmin ? "Admin" : "Mahasiswa"}${sessionUser.nim ? ` · ${escapeHtml(sessionUser.nim)}` : ""}</small></span>
+      <button class="mini-button" type="button" id="logoutButton">Keluar</button>`;
+    sidebar.appendChild(chip);
+    chip.querySelector("#logoutButton").addEventListener("click", async () => {
+      try {
+        await apiRequest("?resource=auth", {
+          method: "POST",
+          body: JSON.stringify({ action: "logout" }),
+        });
+      } catch {
+        // Mode demo: cukup hapus sesi lokal.
+      }
+      sessionStorage.removeItem(SESSION_KEY);
+      window.location.replace("login.html");
+    });
+  }
+  if (elements.borrowerName && sessionUser && !isAdmin) {
+    elements.borrowerName.value = sessionUser.name;
+    if (sessionUser.nim) elements.borrowerId.value = sessionUser.nim;
+  }
+}
+
+on(document.querySelector("#adminToolForm"), "submit", async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const data = {
+    id: form.elements.toolId.value.trim(),
+    name: form.elements.toolName.value.trim(),
+    category: form.elements.toolCategory.value,
+    total: Number(form.elements.toolTotal.value),
+    condition: form.elements.toolCondition.value,
+    icon: form.elements.toolIcon.value,
+    description: form.elements.toolDescription.value.trim(),
+    specs: form.elements.toolSpecs.value.trim(),
+  };
+  try {
+    if (apiMode) {
+      const saved = await apiRequest("?resource=tools", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+      const existing = tools.findIndex((t) => t.id === saved.id);
+      if (existing >= 0) tools[existing] = saved; else tools.push(saved);
+      if (saved.specs) toolSpecs[saved.id] = saved.specs;
+    } else {
+      if (!data.id) {
+        data.id = data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+          + "-" + Math.random().toString(36).slice(2, 8);
+      }
+      const existing = tools.findIndex((t) => t.id === data.id);
+      if (existing >= 0) tools[existing] = { ...tools[existing], ...data };
+      else tools.push(data);
+      if (data.specs) toolSpecs[data.id] = data.specs;
+      saveToolsDemo();
+    }
+    form.reset();
+    form.elements.toolId.value = "";
+    document.querySelector("#adminFormTitle").textContent = "Tambah Alat";
+    render();
+    renderAdmin();
+    showToast(`Alat ${data.name} berhasil disimpan.`);
+  } catch (error) {
+    showToast(error.message || "Gagal menyimpan alat.");
+  }
+});
+
+on(document.querySelector("#adminToolTableBody"), "click", async (event) => {
+  const editButton = event.target.closest("button[data-admin-edit]");
+  const deleteButton = event.target.closest("button[data-admin-delete]");
+  if (editButton) {
+    const tool = getTool(editButton.dataset.adminEdit);
+    if (!tool) return;
+    const form = document.querySelector("#adminToolForm");
+    form.elements.toolId.value = tool.id;
+    form.elements.toolName.value = tool.name;
+    form.elements.toolCategory.value = tool.category;
+    form.elements.toolTotal.value = tool.total;
+    form.elements.toolCondition.value = tool.condition;
+    form.elements.toolIcon.value = tool.icon;
+    form.elements.toolDescription.value = tool.description || "";
+    form.elements.toolSpecs.value = toolSpecs[tool.id] || tool.specs || "";
+    document.querySelector("#adminFormTitle").textContent = `Edit Alat: ${tool.name}`;
+    form.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  if (!deleteButton) return;
+  const tool = getTool(deleteButton.dataset.adminDelete);
+  if (!tool || !window.confirm(`Hapus alat ${tool.name}?`)) return;
+  try {
+    if (apiMode) {
+      await apiRequest(`?resource=tools&id=${encodeURIComponent(tool.id)}`, { method: "DELETE" });
+    }
+    tools = tools.filter((t) => t.id !== tool.id);
+    saveToolsDemo();
+    render();
+    renderAdmin();
+    showToast(`Alat ${tool.name} dihapus.`);
+  } catch (error) {
+    showToast(error.message || "Gagal menghapus alat.");
+  }
+});
+
 applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
 setDefaultDates();
 saveLoans();
@@ -1244,7 +1421,9 @@ const initialKeyword = new URLSearchParams(window.location.search).get("q");
 if (initialKeyword && elements.searchInput) {
   elements.searchInput.value = initialKeyword;
 }
+setupUserChrome();
 goToStep(1);
 render();
+renderAdmin();
 applySelectedToolFromCatalog();
-initializeDatabase().then(() => applySelectedToolFromCatalog());
+initializeDatabase().then(() => { applySelectedToolFromCatalog(); renderAdmin(); });

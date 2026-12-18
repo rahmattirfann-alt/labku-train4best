@@ -32,8 +32,11 @@ yang terlambat secara otomatis.
 - Logo utama LabKu berbentuk monitor komputer dengan jalur sirkuit huruf L,
   tersedia sebagai `assets/logo.svg` dan favicon
 - Seluruh ikon antarmuka memakai SVG garis yang konsisten, tanpa emoji
+- Landing page + login di `login.html` dengan dua peran:
+  mahasiswa dan admin
 - Setiap menu punya halaman sendiri: `index.html` (Dashboard),
-  `kalender.html`, `alat.html`, `pinjam.html`, dan `riwayat.html`
+  `kalender.html`, `alat.html`, `pinjam.html`, `riwayat.html`,
+  dan `admin.html` (Panel Admin, khusus admin)
 - Sidebar di laptop dan bottom navigation di HP, dengan menu aktif
   ditandai otomatis
 - Tipografi Plus Jakarta Sans untuk judul dan Inter untuk isi
@@ -109,6 +112,8 @@ Setelah itu buka `index.html` di browser.
 
 ```text
 labku-train4best/
+├── login.html
+├── admin.html
 ├── index.html
 ├── kalender.html
 ├── alat.html
@@ -130,6 +135,8 @@ labku-train4best/
 
 Penjelasan file:
 
+- `login.html` — landing page dan login mahasiswa/admin
+- `admin.html` — panel admin untuk mengelola data alat
 - `index.html` — halaman Dashboard
 - `kalender.html` — halaman kalender peminjaman mingguan
 - `alat.html` — halaman katalog alat
@@ -204,3 +211,20 @@ https://rahmattirfann-alt.github.io/labku-train4best/
 **Rahmat Irfan**  
 Mahasiswa STTI NIIT I-Tech  
 Projek pelatihan pemrograman web Train4best
+
+
+## Akun Login
+
+| Peran | Username | Password |
+| --- | --- | --- |
+| Admin | `admin` | `admin123` |
+| Mahasiswa | `rahmat` | `user123` |
+
+- Mahasiswa bisa melihat katalog, meminjam alat, dan melihat riwayat.
+- Admin punya Panel Admin untuk tambah/edit/hapus alat, serta bisa
+  menandai pengembalian dan menghapus riwayat peminjaman.
+- Di XAMPP, login diverifikasi ke tabel `users` di MySQL
+  (password tersimpan sebagai hash bcrypt) dan sesi login dijaga
+  session PHP. Database lama cukup impor `upgrade-auth.sql` sekali.
+- Di GitHub Pages, akun demo yang sama dipakai secara lokal di browser.
+- Ganti password bawaan ini sebelum dipakai beneran.

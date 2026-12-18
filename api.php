@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 // API JSON LabKu untuk frontend HTML/CSS/JavaScript.
 // Contoh:
+//   POST   api.php?resource=auth   {"action":"login","username":"admin","password":"admin123"}
+//   POST   api.php?resource=auth   {"action":"logout"}
+//   GET    api.php?resource=auth   (pengguna yang sedang login)
 //   GET    api.php?resource=tools
 //   GET    api.php?resource=loans
 //   POST   api.php?resource=loans
@@ -11,6 +14,12 @@ declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
+
+session_set_cookie_params([
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
+session_start();
 
 function respond(array $payload, int $status = 200): never
 {
@@ -91,6 +100,39 @@ function mapLoan(array $row): array
     ];
 }
 
+function currentUser(): ?array
+{
+    return $_SESSION['user'] ?? null;
+}
+
+function requireLogin(): array
+{
+    $user = currentUser();
+    if ($user === null) {
+        respond(['ok' => false, 'message' => 'Silakan login dulu.'], 401);
+    }
+    return $user;
+}
+
+function requireAdmin(): array
+{
+    $user = requireLogin();
+    if (($user['role'] ?? '') !== 'admin') {
+        respond(['ok' => false, 'message' => 'Hanya admin yang boleh melakukan aksi ini.'], 403);
+    }
+    return $user;
+}
+
+function mapUser(array $row): array
+{
+    return [
+        'username' => $row['username'],
+        'name' => $row['name'],
+        'nim' => $row['nim'],
+        'role' => $row['role'],
+    ];
+}
+
 function findLoan(PDO $pdo, string $id): ?array
 {
     $stmt = $pdo->prepare('SELECT * FROM loans WHERE id = :id');
@@ -105,9 +147,93 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 try {
     $pdo = db();
 
+    if ($resource === 'auth' && $method === 'GET') {
+        respond(['ok' => true, 'data' => currentUser()]);
+    }
+
+    if ($resource === 'auth' && $method === 'POST') {
+        $data = requestJson();
+        $action = (string) ($data['action'] ?? '');
+        if ($action === 'logout') {
+            $_SESSION = [];
+            session_destroy();
+            respond(['ok' => true, 'message' => 'Berhasil logout.']);
+        }
+        if ($action !== 'login') {
+            respond(['ok' => false, 'message' => 'Aksi tidak dikenal.'], 422);
+        }
+        $username = trim((string) ($data['username'] ?? ''));
+        $password = (string) ($data['password'] ?? '');
+        $stmt = $pdo->prepare('SELECT * FROM users WHERE username = :username');
+        $stmt->execute(['username' => $username]);
+        $row = $stmt->fetch();
+        if ($row === false || !password_verify($password, $row['password_hash'])) {
+            respond(['ok' => false, 'message' => 'Username atau password salah.'], 401);
+        }
+        session_regenerate_id(true);
+        $_SESSION['user'] = mapUser($row);
+        respond(['ok' => true, 'data' => $_SESSION['user']]);
+    }
+
+    requireLogin();
+
     if ($resource === 'tools' && $method === 'GET') {
         $rows = $pdo->query('SELECT * FROM tools ORDER BY category, name')->fetchAll();
         respond(['ok' => true, 'data' => array_map('mapTool', $rows)]);
+    }
+
+    if ($resource === 'tools' && $method === 'POST') {
+        requireAdmin();
+        $data = requestJson();
+        $name = trim((string) ($data['name'] ?? ''));
+        $category = trim((string) ($data['category'] ?? ''));
+        $total = filter_var($data['total'] ?? null, FILTER_VALIDATE_INT);
+        if (mb_strlen($name) < 3 || $category === '' || $total === false || $total < 0) {
+            respond(['ok' => false, 'message' => 'Data alat tidak valid.'], 422);
+        }
+        $id = trim((string) ($data['id'] ?? ''));
+        if ($id === '') {
+            $id = preg_replace('/[^a-z0-9]+/', '-', strtolower($name));
+            $id = trim((string) $id, '-') . '-' . substr(bin2hex(random_bytes(3)), 0, 6);
+        }
+        $stmt = $pdo->prepare(
+            'INSERT INTO tools (id, name, category, total_stock, condition_status, icon, description, specs)
+             VALUES (:id, :name, :category, :total_stock, :condition_status, :icon, :description, :specs)
+             ON DUPLICATE KEY UPDATE name = VALUES(name), category = VALUES(category),
+               total_stock = VALUES(total_stock), condition_status = VALUES(condition_status),
+               icon = VALUES(icon), description = VALUES(description), specs = VALUES(specs)'
+        );
+        $stmt->execute([
+            'id' => $id,
+            'name' => $name,
+            'category' => $category,
+            'total_stock' => $total,
+            'condition_status' => trim((string) ($data['condition'] ?? 'Baik')) ?: 'Baik',
+            'icon' => trim((string) ($data['icon'] ?? 'laptop')) ?: 'laptop',
+            'description' => trim((string) ($data['description'] ?? '')),
+            'specs' => trim((string) ($data['specs'] ?? '')),
+        ]);
+        $row = $pdo->prepare('SELECT * FROM tools WHERE id = :id');
+        $row->execute(['id' => $id]);
+        respond(['ok' => true, 'data' => mapTool($row->fetch())], 201);
+    }
+
+    if ($resource === 'tools' && $method === 'DELETE') {
+        requireAdmin();
+        $id = trim((string) ($_GET['id'] ?? ''));
+        if ($id === '') {
+            respond(['ok' => false, 'message' => 'ID alat wajib diisi.'], 422);
+        }
+        try {
+            $stmt = $pdo->prepare('DELETE FROM tools WHERE id = :id');
+            $stmt->execute(['id' => $id]);
+        } catch (PDOException) {
+            respond(['ok' => false, 'message' => 'Alat tidak bisa dihapus karena masih ada riwayat peminjaman.'], 409);
+        }
+        if ($stmt->rowCount() === 0) {
+            respond(['ok' => false, 'message' => 'Alat tidak ditemukan.'], 404);
+        }
+        respond(['ok' => true, 'message' => 'Alat dihapus.']);
     }
 
     if ($resource === 'loans' && $method === 'GET') {
@@ -179,6 +305,7 @@ try {
     }
 
     if ($resource === 'loans' && $method === 'PATCH') {
+        requireAdmin();
         $id = trim((string) ($_GET['id'] ?? ''));
         $data = requestJson();
         if ($id === '' || ($data['action'] ?? '') !== 'return') {
@@ -196,6 +323,7 @@ try {
     }
 
     if ($resource === 'loans' && $method === 'DELETE') {
+        requireAdmin();
         $id = trim((string) ($_GET['id'] ?? ''));
         if ($id === '') {
             respond(['ok' => false, 'message' => 'ID peminjaman wajib diisi.'], 422);
