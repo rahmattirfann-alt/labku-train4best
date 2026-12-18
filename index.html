@@ -8,17 +8,38 @@
   <script>
     // Terapkan tema tersimpan sebelum halaman digambar agar tidak berkedip.
     try {
-      const savedTheme = localStorage.getItem("labku-theme");
-      if (savedTheme === "dark" || savedTheme === "light") {
-        document.documentElement.dataset.theme = savedTheme;
-      }
+      const savedTheme = localStorage.getItem("labku-theme-v2");
+      document.documentElement.dataset.theme =
+        savedTheme === "light" ? "light" : "dark";
     } catch (error) {
-      document.documentElement.dataset.theme = "light";
+      document.documentElement.dataset.theme = "dark";
     }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=3" />
 </head>
 <body>
+  <aside class="sidebar" aria-label="Menu LabKu">
+    <a class="brand" href="#" aria-label="LabKu">
+      <span class="brand-mark" aria-hidden="true">L</span>
+      <span><strong>LabKu</strong><small>Midnight Lab</small></span>
+    </a>
+    <nav class="side-nav" aria-label="Navigasi sidebar">
+      <a href="#dashboard"><span aria-hidden="true">▦</span> Dashboard</a>
+      <a href="#kalender"><span aria-hidden="true">▤</span> Kalender</a>
+      <a href="#alat"><span aria-hidden="true">⬡</span> Katalog Alat</a>
+      <a href="#pinjam"><span aria-hidden="true">＋</span> Pinjam Alat</a>
+      <a href="#riwayat"><span aria-hidden="true">☰</span> Riwayat</a>
+    </nav>
+    <button id="sidebarCommandButton" class="sidebar-search" type="button">
+      <span>Cari cepat</span><kbd>Ctrl K</kbd>
+    </button>
+    <p class="sidebar-note">Sistem peminjaman alat lab kampus untuk projek Train4best.</p>
+  </aside>
+
+  <div class="app-shell">
   <header class="topbar">
     <a class="brand" href="#" aria-label="LabKu">
       <span class="brand-mark" aria-hidden="true">L</span>
@@ -27,16 +48,25 @@
         <small>Peminjaman Alat Lab</small>
       </span>
     </a>
-    <nav class="nav" aria-label="Navigasi utama">
-      <a href="#dashboard">Dashboard</a>
-      <a href="#alat">Alat</a>
-      <a href="#pinjam">Pinjam</a>
-      <a href="#riwayat">Riwayat</a>
-    </nav>
-    <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false">
-      <span id="themeIcon" aria-hidden="true">🌙</span>
-      <span id="themeLabel">Mode Gelap</span>
-    </button>
+    <div class="topbar-actions">
+      <button id="commandButton" class="icon-button command-button" type="button" aria-label="Buka pencarian cepat">
+        <span aria-hidden="true">⌕</span><span class="command-label">Cari cepat</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="notification-wrap">
+        <button id="notificationButton" class="icon-button" type="button" aria-label="Buka notifikasi" aria-expanded="false">
+          <span aria-hidden="true">🔔</span>
+          <span id="notificationBadge" class="notification-badge" hidden>0</span>
+        </button>
+        <section id="notificationPanel" class="notification-panel" aria-label="Panel notifikasi" hidden>
+          <h3>Notifikasi Lab</h3>
+          <div id="notificationList"></div>
+        </section>
+      </div>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="true">
+        <span id="themeIcon" aria-hidden="true">☀️</span>
+        <span id="themeLabel">Mode Terang</span>
+      </button>
+    </div>
   </header>
 
   <main>
@@ -119,6 +149,35 @@
           <div id="popularChart" class="bar-chart"></div>
         </article>
       </div>
+
+      <div class="bento-grid" aria-label="Panel ringkasan tambahan">
+        <article class="card bento-card wide">
+          <h3>Harus Kembali Hari Ini</h3>
+          <div id="dueTodayList" class="mini-list"></div>
+        </article>
+        <article class="card bento-card alert">
+          <h3>Peringatan Terlambat</h3>
+          <div id="overdueList" class="mini-list"></div>
+        </article>
+        <article class="card bento-card">
+          <h3>Aktivitas Terbaru</h3>
+          <div id="recentActivityList" class="mini-list"></div>
+        </article>
+        <article class="card bento-card">
+          <h3>Alat Terpopuler</h3>
+          <div id="popularList" class="mini-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="kalender" class="section" aria-labelledby="calendarTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Jadwal</p>
+          <h2 id="calendarTitle">Kalender Peminjaman Mingguan</h2>
+        </div>
+      </div>
+      <div id="weekCalendar" class="week-calendar"></div>
     </section>
 
     <section id="alat" class="section" aria-labelledby="toolsTitle">
@@ -285,6 +344,7 @@
           <p class="eyebrow">Monitoring</p>
           <h2 id="historyTitle">Riwayat Peminjaman</h2>
         </div>
+        <button id="exportCsvButton" class="button small ghost" type="button">⬇ Unduh Laporan CSV</button>
       </div>
 
       <div class="filter-group" aria-label="Filter status peminjaman">
@@ -325,12 +385,32 @@
     <strong>LabKu</strong>
     <span>Projek web HTML, CSS, dan JavaScript untuk pelatihan Train4best.</span>
   </footer>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navigasi bawah">
+    <a href="#dashboard"><span aria-hidden="true">▦</span>Dashboard</a>
+    <a href="#alat"><span aria-hidden="true">⬡</span>Alat</a>
+    <a href="#pinjam"><span aria-hidden="true">＋</span>Pinjam</a>
+    <a href="#riwayat"><span aria-hidden="true">☰</span>Riwayat</a>
+  </nav>
+  <a class="fab" href="#pinjam" aria-label="Ajukan peminjaman">＋ Pinjam</a>
+
+  <dialog id="toolDialog" class="tool-dialog" aria-labelledby="toolDialogTitle">
+    <button id="toolDialogClose" class="dialog-close" type="button" aria-label="Tutup detail alat">×</button>
+    <div id="toolDialogContent"></div>
+  </dialog>
+
+  <dialog id="commandDialog" class="command-dialog" aria-label="Pencarian cepat">
+    <label class="sr-only" for="commandInput">Cari alat atau menu</label>
+    <input id="commandInput" type="search" placeholder="Cari alat atau menu... (Esc untuk tutup)" autocomplete="off" />
+    <div id="commandResults" class="command-results"></div>
+  </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden>
     <span id="toastMessage"></span>
     <button id="toastUndoButton" type="button" hidden>Urungkan</button>
   </div>
 
-  <script src="js/app.js?v=2"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

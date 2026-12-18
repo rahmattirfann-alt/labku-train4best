@@ -27,7 +27,19 @@ yang terlambat secara otomatis.
 - Riwayat berbentuk tabel di laptop dan kartu di HP
 - Tombol tandai kembali, hapus data, dan urungkan penghapusan
 - Animasi angka dashboard, hover kartu, dan empty state berilustrasi
-- Mode terang/gelap yang tersimpan di browser
+- Tema **Midnight Lab** hitam navy dan cyan sebagai tampilan utama,
+  dengan mode terang yang tetap bisa dipilih dan tersimpan di browser
+- Sidebar di laptop dan bottom navigation di HP
+- Tipografi Plus Jakarta Sans untuk judul dan Inter untuk isi
+- Kartu alat bergradasi per kategori, progress bar stok, dan peringatan
+  stok tipis
+- Detail alat dalam dialog berisi spesifikasi dan riwayat alat
+- Dashboard bento: kembali hari ini, peringatan terlambat, aktivitas
+  terbaru, dan alat terpopuler
+- Kalender peminjaman mingguan
+- Panel notifikasi untuk H-1, keterlambatan, dan stok habis
+- Pencarian cepat dengan **Ctrl+K**
+- Tombol melayang **Pinjam** di HP dan ekspor laporan CSV
 - Tombol dan area sentuh minimal 44px, fokus keyboard terlihat, dan
   status memakai ikon plus teks
 - Data tersimpan di browser menggunakan `localStorage`

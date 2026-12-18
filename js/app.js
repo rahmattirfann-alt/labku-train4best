@@ -3,7 +3,7 @@
 // ini bisa berjalan tanpa server dan dipublikasikan lewat GitHub Pages.
 
 const STORAGE_KEY = "labku-loans-v1";
-const THEME_KEY = "labku-theme";
+const THEME_KEY = "labku-theme-v2";
 
 const tools = [
   { id: "laptop", name: "Laptop ASUS Vivobook", category: "Komputer", total: 10, condition: "Baik", icon: "laptop", description: "Untuk praktikum pemrograman dan presentasi." },
@@ -48,7 +48,36 @@ const loanOptions = [
   { value: "kembali", label: "✓ Sudah Kembali" },
 ];
 
+const toolSpecs = {
+  laptop: "Intel Core i5, RAM 16 GB, SSD 512 GB",
+  proyektor: "3LCD, 3600 lumens, HDMI dan VGA",
+  router: "RouterOS, 5 port Gigabit, Wi-Fi dual band",
+  switch: "24 port Gigabit, unmanaged",
+  "lan-tester": "Tes kabel UTP, STP, dan konektor RJ45",
+  multimeter: "True RMS, tegangan, arus, dan resistansi",
+  arduino: "ATmega328P, 14 pin digital, 6 pin analog",
+  kamera: "Sensor APS-C, lensa kit 18-55mm",
+};
+
 const elements = {
+  commandButton: document.querySelector("#commandButton"),
+  sidebarCommandButton: document.querySelector("#sidebarCommandButton"),
+  notificationButton: document.querySelector("#notificationButton"),
+  notificationBadge: document.querySelector("#notificationBadge"),
+  notificationPanel: document.querySelector("#notificationPanel"),
+  notificationList: document.querySelector("#notificationList"),
+  dueTodayList: document.querySelector("#dueTodayList"),
+  overdueList: document.querySelector("#overdueList"),
+  recentActivityList: document.querySelector("#recentActivityList"),
+  popularList: document.querySelector("#popularList"),
+  weekCalendar: document.querySelector("#weekCalendar"),
+  exportCsvButton: document.querySelector("#exportCsvButton"),
+  toolDialog: document.querySelector("#toolDialog"),
+  toolDialogContent: document.querySelector("#toolDialogContent"),
+  toolDialogClose: document.querySelector("#toolDialogClose"),
+  commandDialog: document.querySelector("#commandDialog"),
+  commandInput: document.querySelector("#commandInput"),
+  commandResults: document.querySelector("#commandResults"),
   themeToggle: document.querySelector("#themeToggle"),
   themeIcon: document.querySelector("#themeIcon"),
   themeLabel: document.querySelector("#themeLabel"),
@@ -381,7 +410,7 @@ function renderTools() {
       const isAvailable = stock > 0;
       return `
         <article class="tool-card">
-          <div class="tool-visual" aria-hidden="true">
+          <div class="tool-visual ${tool.category.toLowerCase()}" aria-hidden="true">
             <svg viewBox="0 0 64 64">${toolIcons[tool.icon]}</svg>
           </div>
           <div class="tool-body">
@@ -397,16 +426,23 @@ function renderTools() {
               <span>Stok tersedia</span>
               <strong>${stock} / ${tool.total}</strong>
             </div>
+            <div class="stock-progress" aria-hidden="true">
+              <span style="width: ${tool.total ? (stock / tool.total) * 100 : 0}%"></span>
+            </div>
+            ${isAvailable && stock <= 2 ? `<p class="low-stock">⚠ Sisa ${stock}, buruan sebelum habis</p>` : ""}
             <div class="stock-line">
               <span>Kondisi</span>
               <strong>${escapeHtml(tool.condition)}</strong>
             </div>
-            <button
-              class="button ${isAvailable ? "primary" : "ghost"} full"
-              type="button"
-              data-borrow-tool="${tool.id}"
-              ${isAvailable ? "" : "disabled"}
-            >${isAvailable ? "Pinjam Alat Ini" : "Stok Habis"}</button>
+            <div class="tool-actions">
+              <button
+                class="button ${isAvailable ? "primary" : "ghost"}"
+                type="button"
+                data-borrow-tool="${tool.id}"
+                ${isAvailable ? "" : "disabled"}
+              >${isAvailable ? "Pinjam Alat Ini" : "Stok Habis"}</button>
+              <button class="button ghost" type="button" data-detail-tool="${tool.id}">Detail</button>
+            </div>
           </div>
         </article>
       `;
@@ -512,9 +548,222 @@ function renderLoans() {
   elements.loanEmpty.hidden = filteredLoans.length > 0;
 }
 
+function miniItems(items, emptyText) {
+  if (!items.length) return `<p class="mini-empty">${escapeHtml(emptyText)}</p>`;
+  return items
+    .map(
+      (item) => `<div class="mini-item"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.meta)}</span></div>`,
+    )
+    .join("");
+}
+
+function loanTitle(loan) {
+  const tool = getTool(loan.toolId);
+  return `${tool ? tool.name : "Alat"} — ${loan.borrowerName}`;
+}
+
+function renderBento() {
+  const today = toInputDate(new Date());
+  const dueToday = loans.filter((loan) => !loan.returned && loan.returnDate === today);
+  const overdue = loans.filter((loan) => loanStatus(loan) === "terlambat");
+  const recent = [...loans].sort((a, b) => b.borrowDate.localeCompare(a.borrowDate)).slice(0, 4);
+  const popular = tools
+    .map((tool) => ({ tool, count: loans.filter((loan) => loan.toolId === tool.id).length }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 4);
+
+  elements.dueTodayList.innerHTML = miniItems(
+    dueToday.map((loan) => ({ title: loanTitle(loan), meta: "Kembali hari ini" })),
+    "Tidak ada alat yang harus kembali hari ini.",
+  );
+  elements.overdueList.innerHTML = miniItems(
+    overdue.map((loan) => ({
+      title: loanTitle(loan),
+      meta: `Terlambat ${Math.abs(daysUntil(loan.returnDate))} hari`,
+    })),
+    "Aman, tidak ada peminjaman terlambat.",
+  );
+  elements.recentActivityList.innerHTML = miniItems(
+    recent.map((loan) => ({
+      title: loanTitle(loan),
+      meta: `${formatDate(loan.borrowDate)} · ${statusInfo(loan).label}`,
+    })),
+    "Belum ada aktivitas peminjaman.",
+  );
+  elements.popularList.innerHTML = miniItems(
+    popular.map(({ tool, count }) => ({ title: tool.name, meta: `${count} kali dipinjam` })),
+    "Belum ada data alat populer.",
+  );
+}
+
+function renderWeekCalendar() {
+  const dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  elements.weekCalendar.innerHTML = Array.from({ length: 7 }, (_, offset) => {
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    const value = toInputDate(date);
+    const borrowed = loans.filter((loan) => loan.borrowDate === value);
+    const returning = loans.filter((loan) => !loan.returned && loan.returnDate === value);
+    const events = [
+      ...borrowed.map((loan) => ({ loan, type: "borrow", label: "Dipinjam" })),
+      ...returning.map((loan) => ({ loan, type: "return", label: "Jadwal kembali" })),
+    ];
+    return `
+      <article class="day-card ${offset === 0 ? "today" : ""}">
+        <h3>${dayNames[date.getDay()]}</h3>
+        <small>${formatDate(value)}${offset === 0 ? " · Hari ini" : ""}</small>
+        ${events.length
+          ? events.map(({ loan, type, label }) => `
+              <div class="day-event ${type}">
+                <strong>${escapeHtml(getTool(loan.toolId)?.name || "Alat")}</strong>
+                <span>${label} · ${escapeHtml(loan.borrowerName)}</span>
+              </div>`).join("")
+          : '<p class="day-empty">Tidak ada jadwal.</p>'}
+      </article>`;
+  }).join("");
+}
+
+function buildNotifications() {
+  const notes = [];
+  loans
+    .filter((loan) => !loan.returned)
+    .forEach((loan) => {
+      const remaining = daysUntil(loan.returnDate);
+      if (remaining < 0) {
+        notes.push({ title: `⚠ Terlambat ${Math.abs(remaining)} hari`, meta: loanTitle(loan) });
+      } else if (remaining <= 1) {
+        notes.push({
+          title: remaining === 0 ? "◷ Kembali hari ini" : "◷ Kembali besok (H-1)",
+          meta: loanTitle(loan),
+        });
+      }
+    });
+  tools
+    .filter((tool) => availableStock(tool) === 0)
+    .forEach((tool) => notes.push({ title: "✕ Stok habis", meta: tool.name }));
+  return notes;
+}
+
+function renderNotifications() {
+  const notes = buildNotifications();
+  elements.notificationBadge.hidden = notes.length === 0;
+  elements.notificationBadge.textContent = notes.length;
+  elements.notificationList.innerHTML = notes.length
+    ? notes.map((note) => `
+        <div class="notification-item">
+          <strong>${escapeHtml(note.title)}</strong>
+          <span>${escapeHtml(note.meta)}</span>
+        </div>`).join("")
+    : '<p class="mini-empty">Tidak ada notifikasi. Lab aman terkendali.</p>';
+}
+
+function openToolDetail(toolId) {
+  const tool = getTool(toolId);
+  if (!tool) return;
+  const stock = availableStock(tool);
+  const history = loans.filter((loan) => loan.toolId === tool.id).slice(0, 4);
+  elements.toolDialogContent.innerHTML = `
+    <div class="dialog-visual tool-visual ${tool.category.toLowerCase()}" aria-hidden="true">
+      <svg viewBox="0 0 64 64">${toolIcons[tool.icon]}</svg>
+    </div>
+    <p class="eyebrow">${escapeHtml(tool.category)}</p>
+    <h2 id="toolDialogTitle">${escapeHtml(tool.name)}</h2>
+    <p class="muted">${escapeHtml(tool.description)}</p>
+    <div class="spec-grid">
+      <div><span>Spesifikasi</span><strong>${escapeHtml(toolSpecs[tool.id] || "-")}</strong></div>
+      <div><span>Kondisi</span><strong>${escapeHtml(tool.condition)}</strong></div>
+      <div><span>Stok tersedia</span><strong>${stock} / ${tool.total} unit</strong></div>
+      <div><span>Sedang dipinjam</span><strong>${activeLoanCount(tool.id)} unit</strong></div>
+    </div>
+    <h3>Riwayat Alat Ini</h3>
+    <div class="mini-list">${miniItems(
+      history.map((loan) => ({
+        title: loan.borrowerName,
+        meta: `${formatDate(loan.borrowDate)} · ${statusInfo(loan).label}`,
+      })),
+      "Belum pernah dipinjam.",
+    )}</div>
+    <button class="button primary full" type="button" data-dialog-borrow="${tool.id}" ${stock ? "" : "disabled"}>
+      ${stock ? "Pinjam Alat Ini" : "Stok Habis"}
+    </button>`;
+  elements.toolDialog.showModal();
+}
+
+function chooseToolForBorrow(toolId) {
+  const tool = getTool(toolId);
+  if (!tool || availableStock(tool) <= 0) return;
+  renderToolOptions();
+  elements.toolSelect.value = tool.id;
+  setFieldError("toolSelect", "");
+  goToStep(1);
+  document.querySelector("#pinjam").scrollIntoView({ behavior: "smooth" });
+  showToast(`${tool.name} dipilih. Tinggal isi data mahasiswa.`);
+  setTimeout(() => elements.borrowerName.focus({ preventScroll: true }), 450);
+}
+
+function renderCommandResults(keyword = "") {
+  const menus = [
+    { title: "Dashboard", meta: "Menu", target: "#dashboard" },
+    { title: "Kalender Peminjaman", meta: "Menu", target: "#kalender" },
+    { title: "Katalog Alat", meta: "Menu", target: "#alat" },
+    { title: "Ajukan Peminjaman", meta: "Menu", target: "#pinjam" },
+    { title: "Riwayat Peminjaman", meta: "Menu", target: "#riwayat" },
+  ];
+  const toolItems = tools.map((tool) => ({
+    title: tool.name,
+    meta: `${tool.category} · sisa ${availableStock(tool)}`,
+    toolId: tool.id,
+  }));
+  const query = keyword.trim().toLowerCase();
+  const results = [...menus, ...toolItems].filter((item) =>
+    `${item.title} ${item.meta}`.toLowerCase().includes(query),
+  );
+  elements.commandResults.innerHTML = results.length
+    ? results.map((item) => `
+        <button type="button" ${item.target ? `data-command-target="${item.target}"` : `data-command-tool="${item.toolId}"`}>
+          ${escapeHtml(item.title)}<span>${escapeHtml(item.meta)}</span>
+        </button>`).join("")
+    : '<p class="mini-empty">Tidak ada hasil yang cocok.</p>';
+}
+
+function openCommandPalette() {
+  renderCommandResults();
+  elements.commandDialog.showModal();
+  elements.commandInput.value = "";
+  setTimeout(() => elements.commandInput.focus(), 30);
+}
+
+function exportLoansCsv() {
+  const rows = [
+    ["Nama Mahasiswa", "NIM", "Alat", "Keperluan", "Tanggal Pinjam", "Tanggal Kembali", "Status"],
+    ...loans.map((loan) => [
+      loan.borrowerName,
+      loan.borrowerId,
+      getTool(loan.toolId)?.name || "Alat tidak ditemukan",
+      loan.purpose,
+      loan.borrowDate,
+      loan.returnDate,
+      statusInfo(loan).label,
+    ]),
+  ];
+  const csv = rows
+    .map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))
+    .join("\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "laporan-peminjaman-labku.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+  showToast("Laporan CSV berhasil diunduh.");
+}
+
 function render() {
   renderFilterChips();
   renderDashboard();
+  renderBento();
+  renderWeekCalendar();
+  renderNotifications();
   renderTools();
   renderToolOptions();
   renderLoans();
@@ -694,20 +943,58 @@ elements.loanChips.addEventListener("click", (event) => {
 });
 
 elements.toolGrid.addEventListener("click", (event) => {
+  const detailButton = event.target.closest("button[data-detail-tool]");
+  if (detailButton) {
+    openToolDetail(detailButton.dataset.detailTool);
+    return;
+  }
   const button = event.target.closest("button[data-borrow-tool]");
   if (!button || button.disabled) return;
-
-  const tool = getTool(button.dataset.borrowTool);
-  if (!tool) return;
-
-  renderToolOptions();
-  elements.toolSelect.value = tool.id;
-  setFieldError("toolSelect", "");
-  goToStep(1);
-  document.querySelector("#pinjam").scrollIntoView({ behavior: "smooth" });
-  showToast(`${tool.name} dipilih. Tinggal isi data mahasiswa.`);
-  setTimeout(() => elements.borrowerName.focus({ preventScroll: true }), 450);
+  chooseToolForBorrow(button.dataset.borrowTool);
 });
+
+elements.toolDialogClose.addEventListener("click", () => elements.toolDialog.close());
+elements.toolDialog.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-dialog-borrow]");
+  if (!button || button.disabled) return;
+  elements.toolDialog.close();
+  chooseToolForBorrow(button.dataset.dialogBorrow);
+});
+
+elements.notificationButton.addEventListener("click", () => {
+  const willOpen = elements.notificationPanel.hidden;
+  elements.notificationPanel.hidden = !willOpen;
+  elements.notificationButton.setAttribute("aria-expanded", String(willOpen));
+});
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".notification-wrap")) {
+    elements.notificationPanel.hidden = true;
+    elements.notificationButton.setAttribute("aria-expanded", "false");
+  }
+});
+
+elements.commandButton.addEventListener("click", openCommandPalette);
+elements.sidebarCommandButton.addEventListener("click", openCommandPalette);
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    openCommandPalette();
+  }
+});
+elements.commandInput.addEventListener("input", () => {
+  renderCommandResults(elements.commandInput.value);
+});
+elements.commandResults.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  elements.commandDialog.close();
+  if (button.dataset.commandTarget) {
+    document.querySelector(button.dataset.commandTarget).scrollIntoView({ behavior: "smooth" });
+  } else if (button.dataset.commandTool) {
+    openToolDetail(button.dataset.commandTool);
+  }
+});
+elements.exportCsvButton.addEventListener("click", exportLoansCsv);
 
 elements.nextStepButton.addEventListener("click", () => {
   if (!validateStep(currentStep)) return;
@@ -797,7 +1084,7 @@ elements.resetButton.addEventListener("click", () => {
   showToast("Data demo berhasil direset.");
 });
 
-applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
 setDefaultDates();
 saveLoans();
 goToStep(1);
