@@ -1325,6 +1325,12 @@ function setupUserChrome() {
     if (elements.resetButton) elements.resetButton.hidden = true;
     if (elements.exportCsvButton) elements.exportCsvButton.hidden = true;
   }
+  document.querySelectorAll(".side-nav a, .bottom-nav a").forEach((link) => {
+    const isCurrent = link.getAttribute("href") === currentPage;
+    link.classList.toggle("active", isCurrent);
+    if (isCurrent) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
   const nav = document.querySelector(".side-nav");
   if (nav && isAdmin && !nav.querySelector('a[href="admin.html"]')) {
     const link = document.createElement("a");
