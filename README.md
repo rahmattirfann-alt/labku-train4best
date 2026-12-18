@@ -192,7 +192,10 @@ Penjelasan file:
 1. Unggah seluruh file aplikasi ke hosting yang mendukung PHP dan MySQL.
 2. Buat database dan user MySQL di panel hosting, lalu catat nama
    database, username, dan password yang dibuat panel.
-3. Impor `database.sql` ke database itu melalui phpMyAdmin.
+3. Pilih database itu di phpMyAdmin, lalu impor `database-hosting.sql`.
+   File hosting ini tidak membuat/memilih database sendiri karena nama
+   database panel biasanya diberi prefix. Untuk XAMPP lokal tetap gunakan
+   `database.sql`.
 4. Salin `config.local.example.php` menjadi `config.local.php` di folder
    aplikasi hosting, lalu isi nama database, username, dan password dari
    panel. File ini jangan diunggah ke GitHub.
