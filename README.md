@@ -29,6 +29,9 @@ yang terlambat secara otomatis.
 - Animasi angka dashboard, hover kartu, dan empty state berilustrasi
 - Tema **Midnight Lab** hitam navy dan cyan sebagai tampilan utama,
   dengan mode terang yang tetap bisa dipilih dan tersimpan di browser
+- Logo utama LabKu berbentuk labu laboratorium dengan node sirkuit,
+  tersedia sebagai `assets/logo.svg` dan favicon
+- Seluruh ikon antarmuka memakai SVG garis yang konsisten, tanpa emoji
 - Sidebar di laptop dan bottom navigation di HP
 - Tipografi Plus Jakarta Sans untuk judul dan Inter untuk isi
 - Kartu alat bergradasi per kategori, progress bar stok, dan peringatan
@@ -84,6 +87,9 @@ Setelah itu buka `index.html` di browser.
 ```text
 labku-train4best/
 ├── index.html
+├── assets/
+│   ├── logo.svg
+│   └── favicon.svg
 ├── css/
 │   └── style.css
 ├── js/
@@ -94,7 +100,9 @@ labku-train4best/
 
 Penjelasan file:
 
-- `index.html` — struktur dan isi halaman web
+- `index.html` — struktur, isi halaman, dan sprite ikon SVG
+- `assets/logo.svg` — logo utama LabKu
+- `assets/favicon.svg` — ikon tab browser
 - `css/style.css` — tampilan, warna, layout, dan responsivitas
 - `js/app.js` — data alat, logika peminjaman, filter, validasi, dan
   penyimpanan `localStorage`

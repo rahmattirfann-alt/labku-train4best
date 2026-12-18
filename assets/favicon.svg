@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Logo LabKu</title>
+  <desc id="desc">Labu laboratorium cyan dengan node sirkuit hijau di dalam ubin hitam navy.</desc>
+  <rect x="3" y="3" width="58" height="58" rx="16" fill="#0b1220"/>
+  <rect x="3.75" y="3.75" width="56.5" height="56.5" rx="15.25" fill="none" stroke="#1e3a4f" stroke-width="1.5"/>
+  <rect x="24" y="9" width="16" height="5" rx="2.5" fill="#a3e635"/>
+  <path d="M27 14h10v10.5L48.2 44a6.5 6.5 0 0 1-5.7 9.5h-21A6.5 6.5 0 0 1 15.8 44L27 24.5V14Z" fill="#22d3ee"/>
+  <path d="M21.5 39.5h21l3.2 5.6a3.5 3.5 0 0 1-3 5.2H21.3a3.5 3.5 0 0 1-3-5.2l3.2-5.6Z" fill="#0b1220" opacity="0.88"/>
+  <path d="M32 31v7" stroke="#0b1220" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="43" r="3.4" fill="#a3e635"/>
+</svg>

@@ -895,3 +895,42 @@ kbd {
   .theme-toggle #themeLabel { display: none; }
   .tool-actions { grid-template-columns: 1fr; }
 }
+
+/* ===== Logo dan sistem ikon SVG ===== */
+.icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon {
+  width: 1.25rem; height: 1.25rem; flex: 0 0 auto;
+  fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.22em;
+}
+.icon-small { width: 1rem; height: 1rem; }
+.brand-logo { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 13px; }
+.chip, .badge, .mini-button, .low-stock, .notification-item strong {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+}
+.low-stock { display: flex; }
+.dialog-close { display: grid; place-items: center; }
+.fab { gap: 0.45rem; }
+
+/* Panel alat flat dengan grid teknis, tanpa gradasi dekoratif. */
+.tool-visual {
+  --tool-accent: var(--accent);
+  position: relative; overflow: hidden; color: var(--tool-accent);
+  background-color: #0d1728;
+  background-image:
+    linear-gradient(rgba(148, 197, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 197, 255, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+:root[data-theme="light"] .tool-visual { background-color: #e8f3fa; }
+.tool-visual::after {
+  content: ""; position: absolute; right: 16px; top: 16px;
+  width: 9px; height: 9px; border-radius: 50%; background: var(--tool-accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tool-accent) 18%, transparent);
+}
+.tool-visual.komputer { --tool-accent: #22d3ee; background-image: linear-gradient(rgba(34,211,238,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,.12) 1px, transparent 1px); }
+.tool-visual.jaringan { --tool-accent: #38bdf8; background-image: linear-gradient(rgba(56,189,248,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,.12) 1px, transparent 1px); }
+.tool-visual.elektronik { --tool-accent: #a3e635; background-image: linear-gradient(rgba(163,230,53,.11) 1px, transparent 1px), linear-gradient(90deg, rgba(163,230,53,.11) 1px, transparent 1px); }
+.tool-visual.multimedia { --tool-accent: #93c5fd; background-image: linear-gradient(rgba(147,197,253,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(147,197,253,.12) 1px, transparent 1px); }
+.tool-visual svg { stroke: var(--tool-accent); stroke-width: 2.6; }
+.dialog-visual svg { stroke: var(--tool-accent); }

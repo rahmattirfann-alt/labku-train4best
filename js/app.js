@@ -37,15 +37,15 @@ const categoryOptions = [
 
 const availabilityOptions = [
   { value: "semua", label: "Semua Status" },
-  { value: "tersedia", label: "✓ Tersedia" },
-  { value: "habis", label: "✕ Habis Dipinjam" },
+  { value: "tersedia", label: "Tersedia", icon: "check" },
+  { value: "habis", label: "Habis Dipinjam", icon: "x" },
 ];
 
 const loanOptions = [
   { value: "semua", label: "Semua Status" },
-  { value: "dipinjam", label: "◷ Sedang Dipinjam" },
-  { value: "terlambat", label: "⚠ Terlambat" },
-  { value: "kembali", label: "✓ Sudah Kembali" },
+  { value: "dipinjam", label: "Sedang Dipinjam", icon: "clock" },
+  { value: "terlambat", label: "Terlambat", icon: "alert" },
+  { value: "kembali", label: "Sudah Kembali", icon: "check" },
 ];
 
 const toolSpecs = {
@@ -222,28 +222,34 @@ function loanStatus(loan) {
   return daysUntil(loan.returnDate) < 0 ? "terlambat" : "dipinjam";
 }
 
+function icon(name, className = "icon") {
+  return `<svg class="${className}" aria-hidden="true" focusable="false"><use href="#icon-${name}"/></svg>`;
+}
+
 function statusInfo(loan) {
   if (loan.returned) {
-    return { label: "✓ Sudah Kembali", className: "returned" };
+    return { label: "Sudah Kembali", className: "returned", icon: "check" };
   }
 
   const days = daysUntil(loan.returnDate);
   if (days < 0) {
     const overdueDays = Math.abs(days);
     return {
-      label: `⚠ Terlambat ${overdueDays} hari`,
+      label: `Terlambat ${overdueDays} hari`,
       className: "overdue",
+      icon: "alert",
     };
   }
   if (days === 0) {
-    return { label: "◷ Kembali hari ini", className: "due-today" };
+    return { label: "Kembali hari ini", className: "due-today", icon: "clock" };
   }
   if (days === 1) {
-    return { label: "⚠ Kembali besok (H-1)", className: "due-soon" };
+    return { label: "Kembali besok (H-1)", className: "due-soon", icon: "alert" };
   }
   return {
-    label: `◷ Kembali ${days} hari lagi`,
+    label: `Kembali ${days} hari lagi`,
     className: "borrowed",
+    icon: "clock",
   };
 }
 
@@ -372,7 +378,7 @@ function renderChips(container, options, selectedValue, dataName) {
           type="button"
           data-${dataName}="${option.value}"
           aria-pressed="${option.value === selectedValue}"
-        >${escapeHtml(option.label)}</button>
+        >${option.icon ? icon(option.icon, "icon icon-small") : ""}${escapeHtml(option.label)}</button>
       `,
     )
     .join("");
@@ -417,7 +423,7 @@ function renderTools() {
             <div class="tool-meta">
               <span class="badge category">${escapeHtml(tool.category)}</span>
               <span class="badge ${isAvailable ? "available" : "unavailable"}">
-                ${isAvailable ? "✓ Tersedia" : "✕ Habis Dipinjam"}
+                ${icon(isAvailable ? "check" : "x", "icon icon-small")}${isAvailable ? "Tersedia" : "Habis Dipinjam"}
               </span>
             </div>
             <h3>${escapeHtml(tool.name)}</h3>
@@ -429,7 +435,7 @@ function renderTools() {
             <div class="stock-progress" aria-hidden="true">
               <span style="width: ${tool.total ? (stock / tool.total) * 100 : 0}%"></span>
             </div>
-            ${isAvailable && stock <= 2 ? `<p class="low-stock">⚠ Sisa ${stock}, buruan sebelum habis</p>` : ""}
+            ${isAvailable && stock <= 2 ? `<p class="low-stock">${icon("alert", "icon icon-small")} Sisa ${stock}, buruan sebelum habis</p>` : ""}
             <div class="stock-line">
               <span>Kondisi</span>
               <strong>${escapeHtml(tool.condition)}</strong>
@@ -472,13 +478,13 @@ function renderToolOptions() {
 
 function statusBadge(loan) {
   const info = statusInfo(loan);
-  return `<span class="badge ${info.className}">${escapeHtml(info.label)}</span>`;
+  return `<span class="badge ${info.className}">${icon(info.icon, "icon icon-small")}${escapeHtml(info.label)}</span>`;
 }
 
 function loanActions(loan) {
   return `
     <div class="row-actions">
-      ${loan.returned ? "" : `<button class="mini-button return" type="button" data-action="return" data-id="${loan.id}">✓ Tandai Kembali</button>`}
+      ${loan.returned ? "" : `<button class="mini-button return" type="button" data-action="return" data-id="${loan.id}">${icon("check", "icon icon-small")} Tandai Kembali</button>`}
       <button class="mini-button delete" type="button" data-action="delete" data-id="${loan.id}">Hapus</button>
     </div>
   `;
@@ -630,17 +636,18 @@ function buildNotifications() {
     .forEach((loan) => {
       const remaining = daysUntil(loan.returnDate);
       if (remaining < 0) {
-        notes.push({ title: `⚠ Terlambat ${Math.abs(remaining)} hari`, meta: loanTitle(loan) });
+        notes.push({ title: `Terlambat ${Math.abs(remaining)} hari`, meta: loanTitle(loan), icon: "alert" });
       } else if (remaining <= 1) {
         notes.push({
-          title: remaining === 0 ? "◷ Kembali hari ini" : "◷ Kembali besok (H-1)",
+          title: remaining === 0 ? "Kembali hari ini" : "Kembali besok (H-1)",
           meta: loanTitle(loan),
+          icon: remaining === 0 ? "clock" : "alert",
         });
       }
     });
   tools
     .filter((tool) => availableStock(tool) === 0)
-    .forEach((tool) => notes.push({ title: "✕ Stok habis", meta: tool.name }));
+    .forEach((tool) => notes.push({ title: "Stok habis", meta: tool.name, icon: "x" }));
   return notes;
 }
 
@@ -651,7 +658,7 @@ function renderNotifications() {
   elements.notificationList.innerHTML = notes.length
     ? notes.map((note) => `
         <div class="notification-item">
-          <strong>${escapeHtml(note.title)}</strong>
+          <strong>${icon(note.icon || "bell", "icon icon-small")} ${escapeHtml(note.title)}</strong>
           <span>${escapeHtml(note.meta)}</span>
         </div>`).join("")
     : '<p class="mini-empty">Tidak ada notifikasi. Lab aman terkendali.</p>';
@@ -892,7 +899,7 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const isDark = theme === "dark";
   elements.themeToggle.setAttribute("aria-pressed", String(isDark));
-  elements.themeIcon.textContent = isDark ? "☀️" : "🌙";
+  elements.themeIcon.innerHTML = icon(isDark ? "sun" : "moon");
   elements.themeLabel.textContent = isDark ? "Mode Terang" : "Mode Gelap";
   try {
     localStorage.setItem(THEME_KEY, theme);
