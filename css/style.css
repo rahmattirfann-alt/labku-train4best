@@ -755,7 +755,7 @@ h1, h2, h3, .brand strong, .stat-card strong, .hero-card strong {
 
 .sidebar {
   position: fixed; inset: 0 auto 0 0; z-index: 30; width: 248px;
-  display: flex; flex-direction: column; gap: 1.4rem;
+  display: flex; flex-direction: column; gap: 1.1rem; overflow-y: auto;
   padding: 1.4rem 1.1rem; background: var(--topbar);
   border-right: 1px solid var(--border); backdrop-filter: blur(16px);
 }
@@ -984,7 +984,7 @@ main > .section:first-child { padding-top: clamp(2rem, 5vw, 3.5rem); }
 
 /* User chip + panel admin */
 .user-chip {
-  display: flex; align-items: center; gap: .6rem; margin-top: 1rem;
+  display: flex; align-items: center; gap: .6rem; margin-top: auto;
   border: 1px solid var(--border); border-radius: var(--radius);
   padding: .6rem .75rem; background: var(--surface);
 }
