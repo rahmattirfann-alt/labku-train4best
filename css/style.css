@@ -946,3 +946,8 @@ kbd {
 }
 .database-status.connected { color: var(--green); }
 .database-status.connected::before { background: var(--green); }
+
+.side-nav a.active, .bottom-nav a.active {
+  background: var(--accent-soft); color: var(--accent-dark);
+}
+main > .section:first-child { padding-top: clamp(2rem, 5vw, 3.5rem); }

@@ -131,6 +131,10 @@ const fieldErrors = {
   returnDate: document.querySelector("#errorReturnDate"),
 };
 
+function on(element, eventName, handler) {
+  if (element) element.addEventListener(eventName, handler);
+}
+
 let loans = loadLoans();
 let selectedCategory = "semua";
 let selectedAvailability = "semua";
@@ -252,7 +256,7 @@ async function initializeDatabase() {
       elements.databaseStatus.textContent = "Terhubung ke MySQL";
       elements.databaseStatus.classList.add("connected");
     }
-    elements.resetButton.hidden = true;
+    if (elements.resetButton) elements.resetButton.hidden = true;
     render();
   } catch {
     apiMode = false;
@@ -367,6 +371,7 @@ function animateNumber(element, target) {
 }
 
 function renderDashboard() {
+  if (!elements.statTotal) return;
   const total = tools.reduce((sum, tool) => sum + tool.total, 0);
   const available = tools.reduce((sum, tool) => sum + availableStock(tool), 0);
   const borrowed = loans.filter((loan) => !loan.returned).length;
@@ -399,6 +404,7 @@ function barRow(label, valueText, percent) {
 }
 
 function renderCharts() {
+  if (!elements.categoryChart || !elements.popularChart) return;
   const categories = [...new Set(tools.map((tool) => tool.category))];
   elements.categoryChart.innerHTML = categories
     .map((category) => {
@@ -427,6 +433,7 @@ function renderCharts() {
 }
 
 function renderChips(container, options, selectedValue, dataName) {
+  if (!container) return;
   container.innerHTML = options
     .map(
       (option) => `
@@ -453,7 +460,8 @@ function renderFilterChips() {
 }
 
 function renderTools() {
-  const keyword = elements.searchInput.value.trim().toLowerCase();
+  if (!elements.toolGrid) return;
+  const keyword = (elements.searchInput?.value || "").trim().toLowerCase();
 
   const filteredTools = tools.filter((tool) => {
     const stock = availableStock(tool);
@@ -516,6 +524,7 @@ function renderTools() {
 }
 
 function renderToolOptions() {
+  if (!elements.toolSelect) return;
   const previousValue = elements.toolSelect.value;
   const availableTools = tools.filter((tool) => availableStock(tool) > 0);
 
@@ -548,6 +557,7 @@ function loanActions(loan) {
 }
 
 function renderLoans() {
+  if (!elements.loanTableBody || !elements.loanCards) return;
   const filteredLoans = loans
     .filter(
       (loan) => selectedLoanStatus === "semua" || loanStatus(loan) === selectedLoanStatus,
@@ -626,6 +636,7 @@ function loanTitle(loan) {
 }
 
 function renderBento() {
+  if (!elements.dueTodayList) return;
   const today = toInputDate(new Date());
   const dueToday = loans.filter((loan) => !loan.returned && loan.returnDate === today);
   const overdue = loans.filter((loan) => loanStatus(loan) === "terlambat");
@@ -660,6 +671,7 @@ function renderBento() {
 }
 
 function renderWeekCalendar() {
+  if (!elements.weekCalendar) return;
   const dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
   elements.weekCalendar.innerHTML = Array.from({ length: 7 }, (_, offset) => {
     const date = new Date();
@@ -756,22 +768,47 @@ function openToolDetail(toolId) {
 function chooseToolForBorrow(toolId) {
   const tool = getTool(toolId);
   if (!tool || availableStock(tool) <= 0) return;
+  if (!elements.borrowForm) {
+    try {
+      sessionStorage.setItem("labku-selected-tool", tool.id);
+    } catch {
+      // Tetap lanjut ke halaman pinjam walaupun sessionStorage tidak tersedia.
+    }
+    window.location.href = "pinjam.html";
+    return;
+  }
   renderToolOptions();
   elements.toolSelect.value = tool.id;
   setFieldError("toolSelect", "");
   goToStep(1);
-  document.querySelector("#pinjam").scrollIntoView({ behavior: "smooth" });
   showToast(`${tool.name} dipilih. Tinggal isi data mahasiswa.`);
   setTimeout(() => elements.borrowerName.focus({ preventScroll: true }), 450);
 }
 
+function applySelectedToolFromCatalog() {
+  if (!elements.borrowForm || !elements.toolSelect) return;
+  let selectedTool = "";
+  try {
+    selectedTool = sessionStorage.getItem("labku-selected-tool") || "";
+    if (selectedTool) sessionStorage.removeItem("labku-selected-tool");
+  } catch {
+    selectedTool = "";
+  }
+  const tool = getTool(selectedTool);
+  if (!tool || availableStock(tool) <= 0) return;
+  renderToolOptions();
+  elements.toolSelect.value = tool.id;
+  updateSummary();
+  showToast(`${tool.name} dipilih. Tinggal isi data mahasiswa.`);
+}
+
 function renderCommandResults(keyword = "") {
   const menus = [
-    { title: "Dashboard", meta: "Menu", target: "#dashboard" },
-    { title: "Kalender Peminjaman", meta: "Menu", target: "#kalender" },
-    { title: "Katalog Alat", meta: "Menu", target: "#alat" },
-    { title: "Ajukan Peminjaman", meta: "Menu", target: "#pinjam" },
-    { title: "Riwayat Peminjaman", meta: "Menu", target: "#riwayat" },
+    { title: "Dashboard", meta: "Menu", target: "index.html" },
+    { title: "Kalender Peminjaman", meta: "Menu", target: "kalender.html" },
+    { title: "Katalog Alat", meta: "Menu", target: "alat.html" },
+    { title: "Ajukan Peminjaman", meta: "Menu", target: "pinjam.html" },
+    { title: "Riwayat Peminjaman", meta: "Menu", target: "riwayat.html" },
   ];
   const toolItems = tools.map((tool) => ({
     title: tool.name,
@@ -835,6 +872,7 @@ function render() {
 }
 
 function setDefaultDates() {
+  if (!elements.borrowDate || !elements.returnDate) return;
   elements.borrowDate.value = dateWithOffset(0);
   elements.returnDate.value = dateWithOffset(3);
 }
@@ -909,6 +947,7 @@ function validateStep(step) {
 }
 
 function updateSummary() {
+  if (!elements.borrowSummary || !elements.toolSelect) return;
   const tool = getTool(elements.toolSelect.value);
   const rows = [
     ["Nama", elements.borrowerName.value.trim() || "-"],
@@ -932,6 +971,7 @@ function updateSummary() {
 }
 
 function goToStep(step) {
+  if (!elements.borrowForm) return;
   currentStep = Math.max(1, Math.min(step, 3));
 
   document.querySelectorAll("[data-step]").forEach((panel) => {
@@ -965,24 +1005,24 @@ function applyTheme(theme) {
   }
 }
 
-elements.themeToggle.addEventListener("click", () => {
+on(elements.themeToggle, "click", () => {
   const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   applyTheme(nextTheme);
 });
 
-elements.heroSearchForm.addEventListener("submit", (event) => {
+on(elements.heroSearchForm, "submit", (event) => {
   event.preventDefault();
-  elements.searchInput.value = elements.heroSearchInput.value.trim();
-  renderTools();
-  document.querySelector("#alat").scrollIntoView({ behavior: "smooth" });
+  const keyword = elements.heroSearchInput.value.trim();
+  window.location.href = keyword
+    ? `alat.html?q=${encodeURIComponent(keyword)}`
+    : "alat.html";
 });
 
-elements.searchInput.addEventListener("input", () => {
-  elements.heroSearchInput.value = elements.searchInput.value;
+on(elements.searchInput, "input", () => {
   renderTools();
 });
 
-elements.categoryChips.addEventListener("click", (event) => {
+on(elements.categoryChips, "click", (event) => {
   const button = event.target.closest("button[data-category]");
   if (!button) return;
   selectedCategory = button.dataset.category;
@@ -990,7 +1030,7 @@ elements.categoryChips.addEventListener("click", (event) => {
   renderTools();
 });
 
-elements.availabilityChips.addEventListener("click", (event) => {
+on(elements.availabilityChips, "click", (event) => {
   const button = event.target.closest("button[data-availability]");
   if (!button) return;
   selectedAvailability = button.dataset.availability;
@@ -998,7 +1038,7 @@ elements.availabilityChips.addEventListener("click", (event) => {
   renderTools();
 });
 
-elements.loanChips.addEventListener("click", (event) => {
+on(elements.loanChips, "click", (event) => {
   const button = event.target.closest("button[data-loan-status]");
   if (!button) return;
   selectedLoanStatus = button.dataset.loanStatus;
@@ -1006,7 +1046,7 @@ elements.loanChips.addEventListener("click", (event) => {
   renderLoans();
 });
 
-elements.toolGrid.addEventListener("click", (event) => {
+on(elements.toolGrid, "click", (event) => {
   const detailButton = event.target.closest("button[data-detail-tool]");
   if (detailButton) {
     openToolDetail(detailButton.dataset.detailTool);
@@ -1017,15 +1057,15 @@ elements.toolGrid.addEventListener("click", (event) => {
   chooseToolForBorrow(button.dataset.borrowTool);
 });
 
-elements.toolDialogClose.addEventListener("click", () => elements.toolDialog.close());
-elements.toolDialog.addEventListener("click", (event) => {
+on(elements.toolDialogClose, "click", () => elements.toolDialog.close());
+on(elements.toolDialog, "click", (event) => {
   const button = event.target.closest("button[data-dialog-borrow]");
   if (!button || button.disabled) return;
   elements.toolDialog.close();
   chooseToolForBorrow(button.dataset.dialogBorrow);
 });
 
-elements.notificationButton.addEventListener("click", () => {
+on(elements.notificationButton, "click", () => {
   const willOpen = elements.notificationPanel.hidden;
   elements.notificationPanel.hidden = !willOpen;
   elements.notificationButton.setAttribute("aria-expanded", String(willOpen));
@@ -1037,42 +1077,42 @@ document.addEventListener("click", (event) => {
   }
 });
 
-elements.commandButton.addEventListener("click", openCommandPalette);
-elements.sidebarCommandButton.addEventListener("click", openCommandPalette);
+on(elements.commandButton, "click", openCommandPalette);
+on(elements.sidebarCommandButton, "click", openCommandPalette);
 document.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
     openCommandPalette();
   }
 });
-elements.commandInput.addEventListener("input", () => {
+on(elements.commandInput, "input", () => {
   renderCommandResults(elements.commandInput.value);
 });
-elements.commandResults.addEventListener("click", (event) => {
+on(elements.commandResults, "click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
   elements.commandDialog.close();
   if (button.dataset.commandTarget) {
-    document.querySelector(button.dataset.commandTarget).scrollIntoView({ behavior: "smooth" });
+    window.location.href = button.dataset.commandTarget;
   } else if (button.dataset.commandTool) {
     openToolDetail(button.dataset.commandTool);
   }
 });
-elements.exportCsvButton.addEventListener("click", exportLoansCsv);
+on(elements.exportCsvButton, "click", exportLoansCsv);
 
-elements.nextStepButton.addEventListener("click", () => {
+on(elements.nextStepButton, "click", () => {
   if (!validateStep(currentStep)) return;
   goToStep(currentStep + 1);
 });
 
-elements.prevStepButton.addEventListener("click", () => {
+on(elements.prevStepButton, "click", () => {
   goToStep(currentStep - 1);
 });
 
-elements.borrowForm.addEventListener("input", updateSummary);
-elements.borrowForm.addEventListener("change", updateSummary);
+on(elements.borrowForm, "input", updateSummary);
+on(elements.borrowForm, "change", updateSummary);
 
-elements.borrowForm.addEventListener("submit", async (event) => {
+on(elements.borrowForm, "submit", async (event) => {
   event.preventDefault();
 
   for (const step of [1, 2, 3]) {
@@ -1114,7 +1154,7 @@ elements.borrowForm.addEventListener("submit", async (event) => {
   goToStep(1);
   render();
   showToast(`Peminjaman ${tool.name} berhasil disimpan.`);
-  document.querySelector("#riwayat").scrollIntoView({ behavior: "smooth" });
+  window.location.href = "riwayat.html";
 });
 
 async function handleLoanAction(event) {
@@ -1159,10 +1199,10 @@ async function handleLoanAction(event) {
   render();
 }
 
-elements.loanTableBody.addEventListener("click", handleLoanAction);
-elements.loanCards.addEventListener("click", handleLoanAction);
+on(elements.loanTableBody, "click", handleLoanAction);
+on(elements.loanCards, "click", handleLoanAction);
 
-elements.toastUndoButton.addEventListener("click", async () => {
+on(elements.toastUndoButton, "click", async () => {
   if (!deletedLoan) return;
   const restored = deletedLoan.loan;
   if (apiMode) {
@@ -1193,7 +1233,7 @@ elements.toastUndoButton.addEventListener("click", async () => {
   showToast("Penghapusan dibatalkan. Data kembali lagi.");
 });
 
-elements.resetButton.addEventListener("click", () => {
+on(elements.resetButton, "click", () => {
   if (apiMode) {
     showToast("Reset demo dimatikan saat terhubung ke MySQL.");
     return;
@@ -1208,6 +1248,11 @@ elements.resetButton.addEventListener("click", () => {
 applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
 setDefaultDates();
 saveLoans();
+const initialKeyword = new URLSearchParams(window.location.search).get("q");
+if (initialKeyword && elements.searchInput) {
+  elements.searchInput.value = initialKeyword;
+}
 goToStep(1);
 render();
-initializeDatabase();
+applySelectedToolFromCatalog();
+initializeDatabase().then(() => applySelectedToolFromCatalog());

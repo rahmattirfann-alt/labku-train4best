@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LabKu — aplikasi web peminjaman alat laboratorium kampus." />
+  <title>Pinjam Alat — LabKu</title>
+  <script>
+    // Terapkan tema tersimpan sebelum halaman digambar agar tidak berkedip.
+    try {
+      const savedTheme = localStorage.getItem("labku-theme-v2");
+      document.documentElement.dataset.theme =
+        savedTheme === "light" ? "light" : "dark";
+    } catch (error) {
+      document.documentElement.dataset.theme = "dark";
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 14h.01M12 14h.01M17 14h.01M7 17h.01M12 17h.01"/></symbol>
+    <symbol id="icon-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9M8 5.2l8 4.6"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/><path d="m17 16 2 2 4-4"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 16H6c1.2-1.5 2-3.2 2-6a4 4 0 0 1 8 0c0 2.8.8 4.5 2 6Z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17.5h.01"/></symbol>
+  </svg>
+  <aside class="sidebar" aria-label="Menu LabKu">
+    <a class="brand" href="index.html" aria-label="LabKu">
+      <img class="brand-logo" src="assets/logo.svg?v=2" alt="" width="44" height="44" />
+      <span><strong>LabKu</strong><small>Midnight Lab</small></span>
+    </a>
+    <nav class="side-nav" aria-label="Navigasi sidebar">
+      <a href="index.html"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"/></svg> Dashboard</a>
+      <a href="kalender.html"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg> Kalender</a>
+      <a href="alat.html"><svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg> Katalog Alat</a>
+      <a class="active" aria-current="page" href="pinjam.html"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Pinjam Alat</a>
+      <a href="riwayat.html"><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg> Riwayat</a>
+    </nav>
+    <button id="sidebarCommandButton" class="sidebar-search" type="button">
+      <span>Cari cepat</span><kbd>Ctrl K</kbd>
+    </button>
+    <p class="sidebar-note"><span id="databaseStatus" class="database-status">Mode demo lokal</span><br />Sistem peminjaman alat lab kampus untuk projek Train4best.</p>
+  </aside>
+
+  <div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="LabKu">
+      <img class="brand-logo" src="assets/logo.svg?v=2" alt="" width="44" height="44" />
+      <span>
+        <strong>LabKu</strong>
+        <small>Peminjaman Alat Lab</small>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <button id="commandButton" class="icon-button command-button" type="button" aria-label="Buka pencarian cepat">
+        <svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><span class="command-label">Cari cepat</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="notification-wrap">
+        <button id="notificationButton" class="icon-button" type="button" aria-label="Buka notifikasi" aria-expanded="false">
+          <svg class="icon" aria-hidden="true"><use href="#icon-bell"/></svg>
+          <span id="notificationBadge" class="notification-badge" hidden>0</span>
+        </button>
+        <section id="notificationPanel" class="notification-panel" aria-label="Panel notifikasi" hidden>
+          <h3>Notifikasi Lab</h3>
+          <div id="notificationList"></div>
+        </section>
+      </div>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="true">
+        <span id="themeIcon" aria-hidden="true"><svg class="icon"><use href="#icon-sun"/></svg></span>
+        <span id="themeLabel">Mode Terang</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="pinjam" class="section split" aria-labelledby="borrowTitle">
+      <div>
+        <p class="eyebrow">Formulir</p>
+        <h2 id="borrowTitle">Ajukan Peminjaman</h2>
+        <p class="muted">
+          Isi formulir tiga langkah di samping. Stok alat akan berkurang
+          otomatis dan data tersimpan ke database MySQL melalui API PHP
+          bila server database tersedia.
+        </p>
+        <ul class="check-list">
+          <li>Klik tombol Pinjam di kartu alat untuk memilih otomatis</li>
+          <li>Error ditampilkan tepat di bawah field yang salah</li>
+          <li>Ringkasan peminjaman muncul sebelum data disimpan</li>
+          <li>Status H-1 dan keterlambatan terdeteksi otomatis</li>
+        </ul>
+      </div>
+
+      <form id="borrowForm" class="card form-card" novalidate>
+        <ol class="stepper" aria-label="Langkah formulir peminjaman">
+          <li data-step-indicator="1" class="active"><span>1</span>Data Mahasiswa</li>
+          <li data-step-indicator="2"><span>2</span>Pilih Alat</li>
+          <li data-step-indicator="3"><span>3</span>Tanggal &amp; Konfirmasi</li>
+        </ol>
+
+        <section class="form-step active" data-step="1" aria-label="Langkah 1 data mahasiswa">
+          <label>
+            Nama Mahasiswa
+            <input
+              id="borrowerName"
+              name="borrowerName"
+              type="text"
+              placeholder="Contoh: Rahmat Irfan"
+              autocomplete="name"
+              aria-describedby="errorBorrowerName"
+              required
+            />
+            <small id="errorBorrowerName" class="field-error" hidden></small>
+          </label>
+
+          <label>
+            NIM
+            <input
+              id="borrowerId"
+              name="borrowerId"
+              type="text"
+              inputmode="numeric"
+              placeholder="Contoh: 422510175"
+              aria-describedby="errorBorrowerId"
+              required
+            />
+            <small id="errorBorrowerId" class="field-error" hidden></small>
+          </label>
+        </section>
+
+        <section class="form-step" data-step="2" aria-label="Langkah 2 pilih alat" hidden>
+          <label>
+            Alat yang Dipinjam
+            <select
+              id="toolSelect"
+              name="toolId"
+              aria-describedby="errorToolSelect"
+              required
+            ></select>
+            <small id="errorToolSelect" class="field-error" hidden></small>
+          </label>
+
+          <label>
+            Keperluan
+            <textarea
+              id="purpose"
+              name="purpose"
+              rows="3"
+              placeholder="Contoh: Praktikum konfigurasi router"
+              aria-describedby="errorPurpose"
+              required
+            ></textarea>
+            <small id="errorPurpose" class="field-error" hidden></small>
+          </label>
+        </section>
+
+        <section class="form-step" data-step="3" aria-label="Langkah 3 tanggal dan konfirmasi" hidden>
+          <div class="form-row">
+            <label>
+              Tanggal Pinjam
+              <input
+                id="borrowDate"
+                name="borrowDate"
+                type="date"
+                aria-describedby="errorBorrowDate"
+                required
+              />
+              <small id="errorBorrowDate" class="field-error" hidden></small>
+            </label>
+            <label>
+              Tanggal Kembali
+              <input
+                id="returnDate"
+                name="returnDate"
+                type="date"
+                aria-describedby="errorReturnDate"
+                required
+              />
+              <small id="errorReturnDate" class="field-error" hidden></small>
+            </label>
+          </div>
+
+          <div class="summary-box" aria-live="polite">
+            <h3>Ringkasan Peminjaman</h3>
+            <dl id="borrowSummary"></dl>
+          </div>
+        </section>
+
+        <div class="form-actions">
+          <button id="prevStepButton" class="button ghost" type="button" hidden>Kembali</button>
+          <button id="nextStepButton" class="button primary" type="button">Lanjut</button>
+          <button id="submitBorrowButton" class="button primary" type="submit" hidden>
+            Simpan Peminjaman
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <strong>LabKu</strong>
+    <span>Projek web HTML, CSS, dan JavaScript untuk pelatihan Train4best.</span>
+  </footer>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navigasi bawah">
+    <a href="index.html"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"/></svg>Dashboard</a>
+    <a href="alat.html"><svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg>Alat</a>
+    <a class="active" aria-current="page" href="pinjam.html"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>Pinjam</a>
+    <a href="riwayat.html"><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg>Riwayat</a>
+  </nav>
+  <a class="fab" href="pinjam.html" aria-label="Ajukan peminjaman"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Pinjam</a>
+
+  <dialog id="toolDialog" class="tool-dialog" aria-labelledby="toolDialogTitle">
+    <button id="toolDialogClose" class="dialog-close" type="button" aria-label="Tutup detail alat"><svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg></button>
+    <div id="toolDialogContent"></div>
+  </dialog>
+
+  <dialog id="commandDialog" class="command-dialog" aria-label="Pencarian cepat">
+    <label class="sr-only" for="commandInput">Cari alat atau menu</label>
+    <input id="commandInput" type="search" placeholder="Cari alat atau menu... (Esc untuk tutup)" autocomplete="off" />
+    <div id="commandResults" class="command-results"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMessage"></span>
+    <button id="toastUndoButton" type="button" hidden>Urungkan</button>
+  </div>
+
+  <script src="js/app.js?v=6"></script>
+</body>
+</html>

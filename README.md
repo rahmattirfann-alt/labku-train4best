@@ -32,7 +32,10 @@ yang terlambat secara otomatis.
 - Logo utama LabKu berbentuk monitor komputer dengan jalur sirkuit huruf L,
   tersedia sebagai `assets/logo.svg` dan favicon
 - Seluruh ikon antarmuka memakai SVG garis yang konsisten, tanpa emoji
-- Sidebar di laptop dan bottom navigation di HP
+- Setiap menu punya halaman sendiri: `index.html` (Dashboard),
+  `kalender.html`, `alat.html`, `pinjam.html`, dan `riwayat.html`
+- Sidebar di laptop dan bottom navigation di HP, dengan menu aktif
+  ditandai otomatis
 - Tipografi Plus Jakarta Sans untuk judul dan Inter untuk isi
 - Kartu alat bergradasi per kategori, progress bar stok, dan peringatan
   stok tipis
@@ -107,6 +110,10 @@ Setelah itu buka `index.html` di browser.
 ```text
 labku-train4best/
 ├── index.html
+├── kalender.html
+├── alat.html
+├── pinjam.html
+├── riwayat.html
 ├── api.php
 ├── config.php
 ├── database.sql
@@ -123,7 +130,11 @@ labku-train4best/
 
 Penjelasan file:
 
-- `index.html` — struktur, isi halaman, dan sprite ikon SVG
+- `index.html` — halaman Dashboard
+- `kalender.html` — halaman kalender peminjaman mingguan
+- `alat.html` — halaman katalog alat
+- `pinjam.html` — halaman formulir peminjaman
+- `riwayat.html` — halaman riwayat dan ekspor CSV
 - `api.php` — API JSON untuk membaca alat, membuat peminjaman,
   menandai kembali, dan menghapus peminjaman
 - `config.php` — konfigurasi koneksi MySQL dari environment variable

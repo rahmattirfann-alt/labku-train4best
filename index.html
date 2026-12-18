@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="LabKu — aplikasi web peminjaman alat laboratorium kampus." />
-  <title>LabKu — Peminjaman Alat Lab Kampus</title>
+  <title>Dashboard — LabKu</title>
   <script>
     // Terapkan tema tersimpan sebelum halaman digambar agar tidak berkedip.
     try {
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
-  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -39,16 +39,16 @@
     <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17.5h.01"/></symbol>
   </svg>
   <aside class="sidebar" aria-label="Menu LabKu">
-    <a class="brand" href="#" aria-label="LabKu">
+    <a class="brand" href="index.html" aria-label="LabKu">
       <img class="brand-logo" src="assets/logo.svg?v=2" alt="" width="44" height="44" />
       <span><strong>LabKu</strong><small>Midnight Lab</small></span>
     </a>
     <nav class="side-nav" aria-label="Navigasi sidebar">
-      <a href="#dashboard"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"/></svg> Dashboard</a>
-      <a href="#kalender"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg> Kalender</a>
-      <a href="#alat"><svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg> Katalog Alat</a>
-      <a href="#pinjam"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Pinjam Alat</a>
-      <a href="#riwayat"><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg> Riwayat</a>
+      <a class="active" aria-current="page" href="index.html"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"/></svg> Dashboard</a>
+      <a href="kalender.html"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg> Kalender</a>
+      <a href="alat.html"><svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg> Katalog Alat</a>
+      <a href="pinjam.html"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Pinjam Alat</a>
+      <a href="riwayat.html"><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg> Riwayat</a>
     </nav>
     <button id="sidebarCommandButton" class="sidebar-search" type="button">
       <span>Cari cepat</span><kbd>Ctrl K</kbd>
@@ -58,7 +58,7 @@
 
   <div class="app-shell">
   <header class="topbar">
-    <a class="brand" href="#" aria-label="LabKu">
+    <a class="brand" href="index.html" aria-label="LabKu">
       <img class="brand-logo" src="assets/logo.svg?v=2" alt="" width="44" height="44" />
       <span>
         <strong>LabKu</strong>
@@ -108,8 +108,8 @@
         </form>
 
         <div class="hero-actions">
-          <a class="button primary" href="#pinjam">Ajukan Peminjaman</a>
-          <a class="button ghost" href="#alat">Lihat Alat Tersedia</a>
+          <a class="button primary" href="pinjam.html">Ajukan Peminjaman</a>
+          <a class="button ghost" href="alat.html">Lihat Alat Tersedia</a>
         </div>
       </div>
 
@@ -186,216 +186,6 @@
         </article>
       </div>
     </section>
-
-    <section id="kalender" class="section" aria-labelledby="calendarTitle">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Jadwal</p>
-          <h2 id="calendarTitle">Kalender Peminjaman Mingguan</h2>
-        </div>
-      </div>
-      <div id="weekCalendar" class="week-calendar"></div>
-    </section>
-
-    <section id="alat" class="section" aria-labelledby="toolsTitle">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Katalog</p>
-          <h2 id="toolsTitle">Daftar Alat</h2>
-        </div>
-      </div>
-
-      <div class="toolbar">
-        <label class="search-box">
-          <span class="sr-only">Cari alat</span>
-          <input id="searchInput" type="search" placeholder="Cari nama alat..." autocomplete="off" />
-        </label>
-      </div>
-
-      <div class="filter-group" aria-label="Filter kategori alat">
-        <span class="filter-label">Kategori</span>
-        <div id="categoryChips" class="chip-row"></div>
-      </div>
-      <div class="filter-group" aria-label="Filter ketersediaan alat">
-        <span class="filter-label">Status</span>
-        <div id="availabilityChips" class="chip-row"></div>
-      </div>
-
-      <div id="toolGrid" class="tool-grid"></div>
-      <div id="toolEmpty" class="empty-state" hidden>
-        <svg viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="28" cy="28" r="16"></circle>
-          <path d="m40 40 12 12"></path>
-          <path d="M22 28h12"></path>
-        </svg>
-        <strong>Alat tidak ditemukan</strong>
-        <span>Coba kata kunci atau filter lain ya.</span>
-      </div>
-    </section>
-
-    <section id="pinjam" class="section split" aria-labelledby="borrowTitle">
-      <div>
-        <p class="eyebrow">Formulir</p>
-        <h2 id="borrowTitle">Ajukan Peminjaman</h2>
-        <p class="muted">
-          Isi formulir tiga langkah di samping. Stok alat akan berkurang
-          otomatis dan data tersimpan ke database MySQL melalui API PHP
-          bila server database tersedia.
-        </p>
-        <ul class="check-list">
-          <li>Klik tombol Pinjam di kartu alat untuk memilih otomatis</li>
-          <li>Error ditampilkan tepat di bawah field yang salah</li>
-          <li>Ringkasan peminjaman muncul sebelum data disimpan</li>
-          <li>Status H-1 dan keterlambatan terdeteksi otomatis</li>
-        </ul>
-      </div>
-
-      <form id="borrowForm" class="card form-card" novalidate>
-        <ol class="stepper" aria-label="Langkah formulir peminjaman">
-          <li data-step-indicator="1" class="active"><span>1</span>Data Mahasiswa</li>
-          <li data-step-indicator="2"><span>2</span>Pilih Alat</li>
-          <li data-step-indicator="3"><span>3</span>Tanggal &amp; Konfirmasi</li>
-        </ol>
-
-        <section class="form-step active" data-step="1" aria-label="Langkah 1 data mahasiswa">
-          <label>
-            Nama Mahasiswa
-            <input
-              id="borrowerName"
-              name="borrowerName"
-              type="text"
-              placeholder="Contoh: Rahmat Irfan"
-              autocomplete="name"
-              aria-describedby="errorBorrowerName"
-              required
-            />
-            <small id="errorBorrowerName" class="field-error" hidden></small>
-          </label>
-
-          <label>
-            NIM
-            <input
-              id="borrowerId"
-              name="borrowerId"
-              type="text"
-              inputmode="numeric"
-              placeholder="Contoh: 422510175"
-              aria-describedby="errorBorrowerId"
-              required
-            />
-            <small id="errorBorrowerId" class="field-error" hidden></small>
-          </label>
-        </section>
-
-        <section class="form-step" data-step="2" aria-label="Langkah 2 pilih alat" hidden>
-          <label>
-            Alat yang Dipinjam
-            <select
-              id="toolSelect"
-              name="toolId"
-              aria-describedby="errorToolSelect"
-              required
-            ></select>
-            <small id="errorToolSelect" class="field-error" hidden></small>
-          </label>
-
-          <label>
-            Keperluan
-            <textarea
-              id="purpose"
-              name="purpose"
-              rows="3"
-              placeholder="Contoh: Praktikum konfigurasi router"
-              aria-describedby="errorPurpose"
-              required
-            ></textarea>
-            <small id="errorPurpose" class="field-error" hidden></small>
-          </label>
-        </section>
-
-        <section class="form-step" data-step="3" aria-label="Langkah 3 tanggal dan konfirmasi" hidden>
-          <div class="form-row">
-            <label>
-              Tanggal Pinjam
-              <input
-                id="borrowDate"
-                name="borrowDate"
-                type="date"
-                aria-describedby="errorBorrowDate"
-                required
-              />
-              <small id="errorBorrowDate" class="field-error" hidden></small>
-            </label>
-            <label>
-              Tanggal Kembali
-              <input
-                id="returnDate"
-                name="returnDate"
-                type="date"
-                aria-describedby="errorReturnDate"
-                required
-              />
-              <small id="errorReturnDate" class="field-error" hidden></small>
-            </label>
-          </div>
-
-          <div class="summary-box" aria-live="polite">
-            <h3>Ringkasan Peminjaman</h3>
-            <dl id="borrowSummary"></dl>
-          </div>
-        </section>
-
-        <div class="form-actions">
-          <button id="prevStepButton" class="button ghost" type="button" hidden>Kembali</button>
-          <button id="nextStepButton" class="button primary" type="button">Lanjut</button>
-          <button id="submitBorrowButton" class="button primary" type="submit" hidden>
-            Simpan Peminjaman
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <section id="riwayat" class="section" aria-labelledby="historyTitle">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Monitoring</p>
-          <h2 id="historyTitle">Riwayat Peminjaman</h2>
-        </div>
-        <button id="exportCsvButton" class="button small ghost" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg> Unduh Laporan CSV</button>
-      </div>
-
-      <div class="filter-group" aria-label="Filter status peminjaman">
-        <span class="filter-label">Status</span>
-        <div id="loanChips" class="chip-row"></div>
-      </div>
-
-      <div class="table-wrap card">
-        <table>
-          <thead>
-            <tr>
-              <th>Peminjam</th>
-              <th>Alat</th>
-              <th>Pinjam</th>
-              <th>Kembali</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="loanTableBody"></tbody>
-        </table>
-      </div>
-
-      <div id="loanCards" class="loan-cards"></div>
-
-      <div id="loanEmpty" class="empty-state" hidden>
-        <svg viewBox="0 0 64 64" aria-hidden="true">
-          <rect x="14" y="10" width="36" height="44" rx="5"></rect>
-          <path d="M23 24h18M23 33h18M23 42h10"></path>
-        </svg>
-        <strong>Belum ada data peminjaman</strong>
-        <span>Tidak ada data untuk filter status ini.</span>
-      </div>
-    </section>
   </main>
 
   <footer>
@@ -405,12 +195,12 @@
   </div>
 
   <nav class="bottom-nav" aria-label="Navigasi bawah">
-    <a href="#dashboard"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"/></svg>Dashboard</a>
-    <a href="#alat"><svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg>Alat</a>
-    <a href="#pinjam"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>Pinjam</a>
-    <a href="#riwayat"><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg>Riwayat</a>
+    <a class="active" aria-current="page" href="index.html"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"/></svg>Dashboard</a>
+    <a href="alat.html"><svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg>Alat</a>
+    <a href="pinjam.html"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>Pinjam</a>
+    <a href="riwayat.html"><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg>Riwayat</a>
   </nav>
-  <a class="fab" href="#pinjam" aria-label="Ajukan peminjaman"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Pinjam</a>
+  <a class="fab" href="pinjam.html" aria-label="Ajukan peminjaman"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Pinjam</a>
 
   <dialog id="toolDialog" class="tool-dialog" aria-labelledby="toolDialogTitle">
     <button id="toolDialogClose" class="dialog-close" type="button" aria-label="Tutup detail alat"><svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg></button>
@@ -428,6 +218,6 @@
     <button id="toastUndoButton" type="button" hidden>Urungkan</button>
   </div>
 
-  <script src="js/app.js?v=5"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>
