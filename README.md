@@ -29,7 +29,7 @@ yang terlambat secara otomatis.
 - Animasi angka dashboard, hover kartu, dan empty state berilustrasi
 - Tema **Midnight Lab** hitam navy dan cyan sebagai tampilan utama,
   dengan mode terang yang tetap bisa dipilih dan tersimpan di browser
-- Logo utama LabKu berbentuk labu laboratorium dengan node sirkuit,
+- Logo utama LabKu berbentuk monitor komputer dengan jalur sirkuit huruf L,
   tersedia sebagai `assets/logo.svg` dan favicon
 - Seluruh ikon antarmuka memakai SVG garis yang konsisten, tanpa emoji
 - Sidebar di laptop dan bottom navigation di HP
