@@ -1346,3 +1346,8 @@ img, svg { max-width: 100%; }
   vertical-align: 0;
 }
 .icon-button .icon { display: block; }
+
+@media (max-width: 680px) {
+  .topbar .brand > span { display: block; }
+  .topbar .brand small { display: none; }
+}
