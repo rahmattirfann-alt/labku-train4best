@@ -159,10 +159,52 @@ try {
             session_destroy();
             respond(['ok' => true, 'message' => 'Berhasil logout.']);
         }
+        if ($action === 'register') {
+            $username = strtolower(trim((string) ($data['username'] ?? '')));
+            $password = (string) ($data['password'] ?? '');
+            $name = trim((string) ($data['name'] ?? ''));
+            $nim = trim((string) ($data['nim'] ?? ''));
+            if (!preg_match('/^[a-zA-Z0-9_]{3,50}$/', $username)) {
+                respond(['ok' => false, 'message' => 'Username harus 3-50 karakter huruf, angka, atau underscore.'], 422);
+            }
+            if (mb_strlen($password) < 6) {
+                respond(['ok' => false, 'message' => 'Password minimal 6 karakter.'], 422);
+            }
+            if (mb_strlen($name) < 3) {
+                respond(['ok' => false, 'message' => 'Nama lengkap minimal 3 karakter.'], 422);
+            }
+            if (!preg_match('/^\d{6,15}$/', $nim)) {
+                respond(['ok' => false, 'message' => 'NIM harus berupa angka 6 sampai 15 digit.'], 422);
+            }
+            $check = $pdo->prepare('SELECT id FROM users WHERE username = :username OR nim = :nim');
+            $check->execute(['username' => $username, 'nim' => $nim]);
+            if ($check->fetch() !== false) {
+                respond(['ok' => false, 'message' => 'Username atau NIM sudah terdaftar. Silakan login.'], 409);
+            }
+            $insert = $pdo->prepare(
+                'INSERT INTO users (username, password_hash, name, nim, role)
+                 VALUES (:username, :password_hash, :name, :nim, :role)'
+            );
+            $insert->execute([
+                'username' => $username,
+                'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+                'name' => $name,
+                'nim' => $nim,
+                'role' => 'user',
+            ]);
+            session_regenerate_id(true);
+            $_SESSION['user'] = [
+                'username' => $username,
+                'name' => $name,
+                'nim' => $nim,
+                'role' => 'user',
+            ];
+            respond(['ok' => true, 'data' => $_SESSION['user']], 201);
+        }
         if ($action !== 'login') {
             respond(['ok' => false, 'message' => 'Aksi tidak dikenal.'], 422);
         }
-        $username = trim((string) ($data['username'] ?? ''));
+        $username = strtolower(trim((string) ($data['username'] ?? '')));
         $password = (string) ($data['password'] ?? '');
         $stmt = $pdo->prepare('SELECT * FROM users WHERE username = :username');
         $stmt->execute(['username' => $username]);

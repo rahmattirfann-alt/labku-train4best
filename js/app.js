@@ -1305,16 +1305,35 @@ function setupUserChrome() {
     link.innerHTML = `${icon("dashboard")} Panel Admin`;
     nav.appendChild(link);
   }
-  const sidebar = document.querySelector(".sidebar");
-  if (sidebar && sessionUser && !document.querySelector(".user-chip")) {
-    const chip = document.createElement("div");
+  const topbarActions = document.querySelector(".topbar-actions");
+  const searchButton = document.querySelector("#commandButton");
+  if (topbarActions && sessionUser && !document.querySelector(".user-chip")) {
+    const initials = sessionUser.name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("");
+    const accountDetail = [
+      isAdmin ? "Admin" : "Mahasiswa",
+      sessionUser.nim || (sessionUser.username ? `@${sessionUser.username}` : ""),
+    ].filter(Boolean).join(" · ");
+    const chip = document.createElement("section");
     chip.className = "user-chip";
+    chip.setAttribute("aria-label", `Akun aktif: ${sessionUser.name}, ${accountDetail}`);
     chip.innerHTML = `
-      <span class="user-avatar">${escapeHtml(sessionUser.name.trim().charAt(0).toUpperCase())}</span>
-      <span class="user-meta"><strong>${escapeHtml(sessionUser.name)}</strong>
-      <small>${isAdmin ? "Admin" : "Mahasiswa"}${sessionUser.nim ? ` · ${escapeHtml(sessionUser.nim)}` : ""}</small></span>
-      <button class="mini-button" type="button" id="logoutButton">Keluar</button>`;
-    sidebar.appendChild(chip);
+      <span class="user-avatar" aria-hidden="true">${escapeHtml(initials)}</span>
+      <span class="user-meta">
+        <small class="user-eyebrow">Akun aktif</small>
+        <strong>${escapeHtml(sessionUser.name)}</strong>
+        <small>${escapeHtml(accountDetail)}</small>
+      </span>
+      <button class="mini-button logout-button" type="button" id="logoutButton">Keluar</button>`;
+    if (searchButton?.parentElement === topbarActions) {
+      searchButton.after(chip);
+    } else {
+      topbarActions.prepend(chip);
+    }
     chip.querySelector("#logoutButton").addEventListener("click", async () => {
       try {
         await apiRequest("?resource=auth", {

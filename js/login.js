@@ -1,10 +1,9 @@
 // LabKu — landing page + login (user & admin).
-// Di hosting PHP, login diverifikasi ke tabel users MySQL lewat api.php.
-// Di GitHub Pages (tanpa PHP), dipakai akun demo lokal agar tetap bisa
-// dipresentasikan: admin/admin123 dan rahmat/user123.
+// Di hosting PHP, login diverifikasi lewat api.php. Di GitHub Pages
+// (tanpa PHP), akun awal dan akun hasil daftar dicek lokal di browser.
 
 const SESSION_KEY = "labku-session-v1";
-const DEMO_USERS = [
+const LOCAL_USERS = [
   { username: "admin", password: "admin123", name: "Admin Lab", nim: null, role: "admin" },
   { username: "rahmat", password: "user123", name: "Rahmat Irfan", nim: "422510175", role: "user" },
 ];
@@ -25,17 +24,6 @@ function setRole(role) {
 
 document.querySelectorAll("[data-role-tab]").forEach((tab) => {
   tab.addEventListener("click", () => setRole(tab.dataset.roleTab));
-});
-
-document.querySelectorAll("[data-fill-account]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const account = DEMO_USERS.find((user) => user.role === button.dataset.fillAccount);
-    if (!account) return;
-    setRole(account.role);
-    document.querySelector("#username").value = account.username;
-    document.querySelector("#password").value = account.password;
-    document.querySelector("#loginError").hidden = true;
-  });
 });
 
 async function loginViaApi(username, password) {
@@ -60,7 +48,7 @@ async function loginViaApi(username, password) {
 
 document.querySelector("#loginForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const username = document.querySelector("#username").value.trim();
+  const username = document.querySelector("#username").value.trim().toLowerCase();
   const password = document.querySelector("#password").value;
   const errorBox = document.querySelector("#loginError");
   const submitButton = document.querySelector("#loginSubmit");
@@ -72,12 +60,18 @@ document.querySelector("#loginForm").addEventListener("submit", async (event) =>
   try {
     user = await loginViaApi(username, password);
   } catch (error) {
-    // API PHP tidak tersedia (misalnya GitHub Pages): coba akun demo lokal.
-    const demo = DEMO_USERS.find(
-      (account) => account.username === username && account.password === password,
+    // API PHP tidak tersedia (misalnya GitHub Pages): coba akun lokal.
+    let registered = [];
+    try {
+      registered = JSON.parse(localStorage.getItem("labku-users-v1") || "[]");
+    } catch {
+      registered = [];
+    }
+    const localAccount = [...LOCAL_USERS, ...registered].find(
+      (account) => account.username.toLowerCase() === username && account.password === password,
     );
-    if (demo) {
-      const { password: _ignored, ...profile } = demo;
+    if (localAccount) {
+      const { password: _ignored, ...profile } = localAccount;
       user = profile;
     } else if (/salah/i.test(error.message || "")) {
       errorBox.textContent = error.message;

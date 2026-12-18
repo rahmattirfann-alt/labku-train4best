@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daftar — LabKu</title>
+  <meta name="description" content="Daftar akun mahasiswa LabKu untuk meminjam alat lab kampus." />
+  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    try {
+      document.documentElement.dataset.theme =
+        localStorage.getItem("labku-theme-v2") === "light" ? "light" : "dark";
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="css/style.css?v=11" />
+</head>
+<body class="landing-body">
+  <main class="landing">
+    <section class="landing-hero">
+      <a class="brand" href="login.html" aria-label="LabKu">
+        <img class="brand-logo" src="assets/logo.svg?v=2" alt="" width="52" height="52" />
+        <span><strong>LabKu</strong><small>Midnight Lab</small></span>
+      </a>
+      <p class="eyebrow">Daftar Akun Mahasiswa</p>
+      <h1>Satu akun buat semua peminjaman alat lab.</h1>
+      <p class="landing-copy">
+        Isi nama, NIM, username, dan password. Habis daftar kamu langsung
+        masuk ke dashboard dan bisa pinjam alat tanpa isi data berulang-ulang.
+      </p>
+      <ul class="landing-features">
+        <li><strong>Nama &amp; NIM otomatis</strong> — form peminjaman langsung terisi.</li>
+        <li><strong>Riwayat tercatat</strong> — semua peminjamanmu kelihatan statusnya.</li>
+        <li><strong>Akun admin terpisah</strong> — admin lab dibuat oleh pengelola, bukan daftar bebas.</li>
+      </ul>
+    </section>
+
+    <section class="login-card" aria-labelledby="registerTitle">
+      <h2 id="registerTitle">Daftar ke LabKu</h2>
+      <p class="login-hint">Khusus mahasiswa. Akun admin dibuat oleh pengelola lab.</p>
+
+      <form id="registerForm" novalidate>
+        <div class="field">
+          <label for="regName">Nama Lengkap</label>
+          <input id="regName" name="name" type="text" autocomplete="name" required placeholder="cth. Sinta Maharani" />
+        </div>
+        <div class="field">
+          <label for="regNim">NIM</label>
+          <input id="regNim" name="nim" type="text" inputmode="numeric" autocomplete="off" required placeholder="cth. 422510188" />
+        </div>
+        <div class="field">
+          <label for="regUsername">Username</label>
+          <input id="regUsername" name="username" type="text" autocomplete="username" required placeholder="cth. sinta" aria-describedby="usernameHint" />
+          <small id="usernameHint" class="field-hint">3–50 karakter huruf, angka, atau underscore.</small>
+        </div>
+        <div class="field">
+          <label for="regPassword">Password</label>
+          <input id="regPassword" name="password" type="password" autocomplete="new-password" required placeholder="Buat password" aria-describedby="passwordHint" />
+          <small id="passwordHint" class="field-hint">Minimal 6 karakter.</small>
+        </div>
+        <div class="field">
+          <label for="regPasswordConfirm">Ulangi Password</label>
+          <input id="regPasswordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" required placeholder="Ketik ulang password" />
+        </div>
+        <p id="registerError" class="field-error" role="alert" hidden></p>
+        <button id="registerSubmit" class="button primary login-submit" type="submit">Daftar &amp; Masuk</button>
+      </form>
+
+      <p class="auth-switch">Sudah punya akun? <a href="login.html">Masuk di sini</a></p>
+    </section>
+  </main>
+  <script src="js/register.js?v=11"></script>
+</body>
+</html>

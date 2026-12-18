@@ -975,27 +975,34 @@ main > .section:first-child { padding-top: clamp(2rem, 5vw, 3.5rem); }
 .role-tabs button.active { background: var(--accent); color: var(--on-accent); }
 .login-hint { color: var(--muted); margin: 0 0 1rem; }
 .login-submit { width: 100%; margin-top: .5rem; }
-.demo-accounts { margin-top: 1.25rem; border-top: 1px dashed var(--border); padding-top: 1rem; }
-.demo-accounts p { color: var(--muted); font-size: .9rem; margin: 0 0 .6rem; }
-.demo-account-buttons { display: grid; gap: .5rem; }
 @media (max-width: 860px) {
   .landing { grid-template-columns: 1fr; align-items: start; }
 }
 
 /* User chip + panel admin */
+.topbar-actions { flex: 1; flex-wrap: wrap; justify-content: flex-end; }
 .user-chip {
-  display: flex; align-items: center; gap: .6rem; margin-top: auto;
-  border: 1px solid var(--border); border-radius: var(--radius);
-  padding: .6rem .75rem; background: var(--surface);
+  display: flex; align-items: center; gap: .65rem; min-height: 52px;
+  border: 1px solid var(--accent); border-radius: 999px;
+  padding: .35rem .45rem .35rem .4rem; background: var(--surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .user-avatar {
-  width: 36px; height: 36px; border-radius: 50%; flex: none;
-  display: grid; place-items: center; font-weight: 800;
+  width: 40px; height: 40px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; font-weight: 850; letter-spacing: .02em;
   background: var(--accent-soft); color: var(--accent-dark);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
 }
-.user-meta { display: grid; min-width: 0; flex: 1; }
-.user-meta strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.user-meta small { color: var(--muted); }
+.user-meta { display: grid; min-width: 0; line-height: 1.15; }
+.user-meta strong {
+  max-width: 11rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.user-meta small { color: var(--muted); white-space: nowrap; }
+.user-meta .user-eyebrow {
+  color: var(--accent-dark); font-size: .68rem; font-weight: 850;
+  letter-spacing: .09em; text-transform: uppercase;
+}
+.logout-button { min-height: 40px; border-radius: 999px; padding-inline: .8rem; }
 .admin-layout {
   display: grid; gap: 1.25rem; margin-top: 1.25rem;
   grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); align-items: start;
@@ -1007,5 +1014,27 @@ main > .section:first-child { padding-top: clamp(2rem, 5vw, 3.5rem); }
 .admin-form h3 { margin: 0; }
 @media (max-width: 960px) {
   .admin-layout { grid-template-columns: 1fr; }
-  .user-chip { display: none; }
 }
+@media (max-width: 720px) {
+  .topbar { align-items: flex-start; }
+  .topbar .brand small { display: none; }
+  .user-meta strong { max-width: 7.5rem; }
+  .user-meta .user-eyebrow { display: none; }
+}
+@media (max-width: 520px) {
+  .topbar { gap: .65rem; padding-inline: .75rem; }
+  .topbar .brand span { display: none; }
+  .topbar-actions { gap: .4rem; }
+  .user-chip { gap: .45rem; padding-right: .35rem; }
+  .user-avatar { width: 36px; height: 36px; }
+  .user-meta strong { max-width: 5.8rem; font-size: .9rem; }
+  .user-meta small { font-size: .76rem; }
+  .logout-button { padding-inline: .65rem; }
+}
+
+.auth-switch {
+  color: var(--muted); text-align: center; margin: 1rem 0 0;
+  border-top: 1px dashed var(--border); padding-top: 1rem;
+}
+.auth-switch a { color: var(--accent-dark); font-weight: 800; }
+.field-hint { display: block; color: var(--muted); margin-top: .3rem; }

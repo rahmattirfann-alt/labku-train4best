@@ -15,7 +15,7 @@
         localStorage.getItem("labku-theme-v2") === "light" ? "light" : "dark";
     } catch {}
   </script>
-  <link rel="stylesheet" href="css/style.css?v=9" />
+  <link rel="stylesheet" href="css/style.css?v=11" />
 </head>
 <body class="landing-body">
   <main class="landing">
@@ -34,7 +34,7 @@
       <ul class="landing-features">
         <li><strong>Mahasiswa</strong> — lihat stok, pinjam alat, pantau jadwal kembali.</li>
         <li><strong>Admin</strong> — kelola data alat, tandai pengembalian, unduh laporan.</li>
-        <li><strong>Database MySQL</strong> — data tersimpan rapi lewat API PHP.</li>
+        <li><strong>Riwayat jelas</strong> — status peminjaman dan tenggat kembali terpantau.</li>
       </ul>
     </section>
 
@@ -49,7 +49,7 @@
       <form id="loginForm" novalidate>
         <div class="field">
           <label for="username">Username</label>
-          <input id="username" name="username" type="text" autocomplete="username" required placeholder="cth. rahmat" />
+          <input id="username" name="username" type="text" autocomplete="username" required placeholder="Username kamu" />
         </div>
         <div class="field">
           <label for="password">Password</label>
@@ -59,15 +59,9 @@
         <button id="loginSubmit" class="button primary login-submit" type="submit">Masuk ke LabKu</button>
       </form>
 
-      <div class="demo-accounts">
-        <p>Akun demo buat presentasi (klik buat mengisi otomatis):</p>
-        <div class="demo-account-buttons">
-          <button type="button" class="button ghost" data-fill-account="user">Mahasiswa: rahmat / user123</button>
-          <button type="button" class="button ghost" data-fill-account="admin">Admin: admin / admin123</button>
-        </div>
-      </div>
+      <p class="auth-switch">Belum punya akun? <a href="register.html">Daftar sebagai mahasiswa</a></p>
     </section>
   </main>
-  <script src="js/login.js?v=9"></script>
+  <script src="js/login.js?v=11"></script>
 </body>
 </html>

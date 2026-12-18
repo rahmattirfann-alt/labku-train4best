@@ -34,6 +34,10 @@ yang terlambat secara otomatis.
 - Seluruh ikon antarmuka memakai SVG garis yang konsisten, tanpa emoji
 - Landing page + login di `login.html` dengan dua peran:
   mahasiswa dan admin
+- Pendaftaran akun mahasiswa di `register.html` (nama, NIM, username,
+  password); akun admin tidak bisa daftar bebas
+- Informasi akun aktif tampil jelas di samping pencarian cepat, lengkap
+  dengan nama, peran, NIM/username, dan tombol keluar
 - Setiap menu punya halaman sendiri: `index.html` (Dashboard),
   `kalender.html`, `alat.html`, `pinjam.html`, `riwayat.html`,
   dan `admin.html` (Panel Admin, khusus admin)
@@ -113,6 +117,7 @@ Setelah itu buka `index.html` di browser.
 ```text
 labku-train4best/
 ├── login.html
+├── register.html
 ├── admin.html
 ├── index.html
 ├── kalender.html
@@ -136,6 +141,7 @@ labku-train4best/
 Penjelasan file:
 
 - `login.html` — landing page dan login mahasiswa/admin
+- `register.html` — pendaftaran akun mahasiswa
 - `admin.html` — panel admin untuk mengelola data alat
 - `index.html` — halaman Dashboard
 - `kalender.html` — halaman kalender peminjaman mingguan
@@ -176,7 +182,8 @@ Penjelasan file:
 2. Buat database MySQL di panel hosting.
 3. Impor `database.sql` melalui phpMyAdmin.
 4. Atur environment variable database sesuai kredensial hosting.
-5. Buka domain projek dan pastikan indikator **Terhubung ke MySQL** muncul.
+5. Buka domain projek, masuk lewat `login.html`, lalu pastikan dashboard
+   dan data alat tampil.
 
 ### GitHub Pages (mode demo)
 
@@ -200,8 +207,7 @@ https://rahmattirfann-alt.github.io/labku-train4best/
 
 ## Pengembangan Selanjutnya
 
-- Login mahasiswa dan admin laboratorium
-- CRUD data alat oleh admin
+- Manajemen akun dan reset password oleh admin
 - Notifikasi pengingat pengembalian
 - Laporan peminjaman dalam format PDF
 - QR code untuk setiap alat
@@ -220,7 +226,9 @@ Projek pelatihan pemrograman web Train4best
 | Admin | `admin` | `admin123` |
 | Mahasiswa | `rahmat` | `user123` |
 
-- Mahasiswa bisa melihat katalog, meminjam alat, dan melihat riwayat.
+- Mahasiswa bisa daftar sendiri lewat `register.html`, lalu melihat
+  katalog, meminjam alat, dan melihat riwayat. Username/NIM yang
+  sudah terdaftar ditolak.
 - Admin punya Panel Admin untuk tambah/edit/hapus alat, serta bisa
   menandai pengembalian dan menghapus riwayat peminjaman.
 - Di XAMPP, login diverifikasi ke tabel `users` di MySQL
