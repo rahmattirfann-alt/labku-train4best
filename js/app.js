@@ -1336,6 +1336,18 @@ function setupUserChrome() {
     link.innerHTML = `${icon("dashboard")} Panel Admin`;
     nav.appendChild(link);
   }
+  const bottomNav = document.querySelector(".bottom-nav");
+  if (bottomNav && isAdmin && !bottomNav.querySelector('a[href="admin.html"]')) {
+    const link = document.createElement("a");
+    link.href = "admin.html";
+    if (window.location.pathname.endsWith("admin.html")) {
+      link.className = "active";
+      link.setAttribute("aria-current", "page");
+    }
+    link.innerHTML = `${icon("dashboard")}Admin`;
+    bottomNav.appendChild(link);
+    bottomNav.classList.add("has-admin");
+  }
   const topbarActions = document.querySelector(".topbar-actions");
   const searchButton = document.querySelector("#commandButton");
   if (topbarActions && isGuest && !document.querySelector(".guest-login-button")) {
