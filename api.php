@@ -86,12 +86,16 @@ function mapTool(array $row): array
     ];
 }
 
-function mapLoan(array $row): array
+function mapLoan(array $row, bool $public = false): array
 {
+    $borrowerId = (string) $row['borrower_id'];
+    if ($public && strlen($borrowerId) > 6) {
+        $borrowerId = substr($borrowerId, 0, 4) . '••••' . substr($borrowerId, -2);
+    }
     return [
         'id' => $row['id'],
         'borrowerName' => $row['borrower_name'],
-        'borrowerId' => $row['borrower_id'],
+        'borrowerId' => $borrowerId,
         'toolId' => $row['tool_id'],
         'purpose' => $row['purpose'],
         'borrowDate' => $row['borrow_date'],
@@ -217,8 +221,8 @@ try {
         respond(['ok' => true, 'data' => $_SESSION['user']]);
     }
 
-    requireLogin();
-
+    // Tamu boleh melihat katalog, dashboard, kalender, dan riwayat.
+    // Aksi menulis tetap mewajibkan login/admin di endpoint masing-masing.
     if ($resource === 'tools' && $method === 'GET') {
         $rows = $pdo->query('SELECT * FROM tools ORDER BY category, name')->fetchAll();
         respond(['ok' => true, 'data' => array_map('mapTool', $rows)]);
@@ -280,10 +284,18 @@ try {
 
     if ($resource === 'loans' && $method === 'GET') {
         $rows = $pdo->query('SELECT * FROM loans ORDER BY borrow_date DESC, created_at DESC')->fetchAll();
-        respond(['ok' => true, 'data' => array_map('mapLoan', $rows)]);
+        $public = currentUser() === null;
+        respond([
+            'ok' => true,
+            'data' => array_map(
+                static fn (array $row): array => mapLoan($row, $public),
+                $rows
+            ),
+        ]);
     }
 
     if ($resource === 'loans' && $method === 'POST') {
+        requireLogin();
         $data = requestJson();
         $borrowerName = trim((string) ($data['borrowerName'] ?? ''));
         $borrowerId = trim((string) ($data['borrowerId'] ?? ''));

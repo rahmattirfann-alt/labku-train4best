@@ -9,6 +9,21 @@ const LOCAL_USERS = [
 ];
 
 let selectedRole = "user";
+const allowedNextPages = new Set([
+  "index.html",
+  "kalender.html",
+  "alat.html",
+  "pinjam.html",
+  "riwayat.html",
+  "admin.html",
+]);
+const requestedNext = new URLSearchParams(window.location.search).get("next");
+const nextPage = allowedNextPages.has(requestedNext) ? requestedNext : "";
+if (nextPage) {
+  document.querySelector("#registerLink").href =
+    `register.html?next=${encodeURIComponent(nextPage)}`;
+  if (nextPage === "admin.html") selectedRole = "admin";
+}
 
 function setRole(role) {
   selectedRole = role;
@@ -100,7 +115,12 @@ document.querySelector("#loginForm").addEventListener("submit", async (event) =>
   }
 
   sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
-  window.location.replace(user.role === "admin" ? "admin.html" : "index.html");
+  const destination = nextPage && (nextPage !== "admin.html" || user.role === "admin")
+    ? nextPage
+    : user.role === "admin"
+      ? "admin.html"
+      : "index.html";
+  window.location.replace(destination);
 });
 
-setRole("user");
+setRole(selectedRole);

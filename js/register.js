@@ -5,6 +5,19 @@
 const SESSION_KEY = "labku-session-v1";
 const USERS_KEY = "labku-users-v1";
 const RESERVED_USERNAMES = ["admin", "rahmat"];
+const allowedNextPages = new Set([
+  "index.html",
+  "kalender.html",
+  "alat.html",
+  "pinjam.html",
+  "riwayat.html",
+]);
+const requestedNext = new URLSearchParams(window.location.search).get("next");
+const nextPage = allowedNextPages.has(requestedNext) ? requestedNext : "index.html";
+if (requestedNext === nextPage) {
+  document.querySelector("#loginLink").href =
+    `login.html?next=${encodeURIComponent(nextPage)}`;
+}
 
 async function registerViaApi(data) {
   const controller = new AbortController();
@@ -96,5 +109,5 @@ document.querySelector("#registerForm").addEventListener("submit", async (event)
   }
 
   sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
-  window.location.replace("index.html");
+  window.location.replace(nextPage);
 });

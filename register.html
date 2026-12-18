@@ -15,12 +15,12 @@
         localStorage.getItem("labku-theme-v2") === "light" ? "light" : "dark";
     } catch {}
   </script>
-  <link rel="stylesheet" href="css/style.css?v=12" />
+  <link rel="stylesheet" href="css/style.css?v=13" />
 </head>
 <body class="landing-body">
   <main class="landing">
     <section class="landing-hero">
-      <a class="brand" href="login.html" aria-label="LabKu">
+      <a class="brand" href="index.html" aria-label="LabKu">
         <img class="brand-logo" src="assets/logo.svg?v=2" alt="" width="52" height="52" />
         <span><strong>LabKu</strong><small>Computer Lab</small></span>
       </a>
@@ -68,9 +68,9 @@
         <button id="registerSubmit" class="button primary login-submit" type="submit">Daftar &amp; Masuk</button>
       </form>
 
-      <p class="auth-switch">Sudah punya akun? <a href="login.html">Masuk di sini</a></p>
+      <p class="auth-switch">Sudah punya akun? <a id="loginLink" href="login.html">Masuk di sini</a><br /><a href="index.html">Kembali lihat-lihat dulu</a></p>
     </section>
   </main>
-  <script src="js/register.js?v=12"></script>
+  <script src="js/register.js?v=13"></script>
 </body>
 </html>

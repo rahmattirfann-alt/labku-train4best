@@ -18,10 +18,13 @@ function currentUser() {
 }
 
 const sessionUser = currentUser();
-if (!sessionUser) {
-  window.location.replace("login.html");
+const currentPage = window.location.pathname.split("/").pop() || "index.html";
+const loginRequiredPages = new Set(["pinjam.html", "admin.html"]);
+if (!sessionUser && loginRequiredPages.has(currentPage)) {
+  window.location.replace(`login.html?next=${encodeURIComponent(currentPage)}`);
 }
 const isAdmin = sessionUser?.role === "admin";
+const isGuest = !sessionUser;
 let apiMode = false;
 
 let tools = [
@@ -365,6 +368,12 @@ function initials(name) {
     .join("") || "?";
 }
 
+function displayBorrowerId(loan) {
+  const value = String(loan.borrowerId || "");
+  if (!isGuest || value.length <= 6) return value;
+  return `${value.slice(0, 4)}••••${value.slice(-2)}`;
+}
+
 function showToast(message, withUndo = false) {
   elements.toastMessage.textContent = message;
   elements.toastUndoButton.hidden = !withUndo;
@@ -598,7 +607,7 @@ function renderLoans() {
               <span class="avatar" aria-hidden="true">${escapeHtml(initials(loan.borrowerName))}</span>
               <span>
                 <strong>${escapeHtml(loan.borrowerName)}</strong>
-                <small>NIM ${escapeHtml(loan.borrowerId)}</small>
+                <small>NIM ${escapeHtml(displayBorrowerId(loan))}</small>
               </span>
             </div>
           </td>
@@ -625,7 +634,7 @@ function renderLoans() {
               <span class="avatar" aria-hidden="true">${escapeHtml(initials(loan.borrowerName))}</span>
               <span>
                 <strong>${escapeHtml(loan.borrowerName)}</strong>
-                <small>NIM ${escapeHtml(loan.borrowerId)}</small>
+                <small>NIM ${escapeHtml(displayBorrowerId(loan))}</small>
               </span>
             </div>
             ${statusBadge(loan)}
@@ -792,6 +801,15 @@ function openToolDetail(toolId) {
 function chooseToolForBorrow(toolId) {
   const tool = getTool(toolId);
   if (!tool || availableStock(tool) <= 0) return;
+  if (isGuest) {
+    try {
+      sessionStorage.setItem("labku-selected-tool", tool.id);
+    } catch {
+      // Tetap lanjut ke login walaupun sessionStorage tidak tersedia.
+    }
+    window.location.href = "login.html?next=pinjam.html";
+    return;
+  }
   if (!elements.borrowForm) {
     try {
       sessionStorage.setItem("labku-selected-tool", tool.id);
@@ -831,7 +849,11 @@ function renderCommandResults(keyword = "") {
     { title: "Dashboard", meta: "Menu", target: "index.html" },
     { title: "Kalender Peminjaman", meta: "Menu", target: "kalender.html" },
     { title: "Katalog Alat", meta: "Menu", target: "alat.html" },
-    { title: "Ajukan Peminjaman", meta: "Menu", target: "pinjam.html" },
+    {
+      title: "Ajukan Peminjaman",
+      meta: isGuest ? "Login dulu" : "Menu",
+      target: isGuest ? "login.html?next=pinjam.html" : "pinjam.html",
+    },
     { title: "Riwayat Peminjaman", meta: "Menu", target: "riwayat.html" },
   ];
   const toolItems = tools.map((tool) => ({
@@ -1294,6 +1316,13 @@ function renderAdmin() {
 }
 
 function setupUserChrome() {
+  if (isGuest) {
+    document.querySelectorAll('a[href="pinjam.html"]').forEach((link) => {
+      link.href = "login.html?next=pinjam.html";
+    });
+    if (elements.resetButton) elements.resetButton.hidden = true;
+    if (elements.exportCsvButton) elements.exportCsvButton.hidden = true;
+  }
   const nav = document.querySelector(".side-nav");
   if (nav && isAdmin && !nav.querySelector('a[href="admin.html"]')) {
     const link = document.createElement("a");
@@ -1307,34 +1336,46 @@ function setupUserChrome() {
   }
   const topbarActions = document.querySelector(".topbar-actions");
   const searchButton = document.querySelector("#commandButton");
-  if (topbarActions && sessionUser && !document.querySelector(".user-chip")) {
-    const initials = sessionUser.name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part.charAt(0).toUpperCase())
-      .join("");
-    const accountDetail = [
-      isAdmin ? "Admin" : "Mahasiswa",
-      sessionUser.nim || (sessionUser.username ? `@${sessionUser.username}` : ""),
-    ].filter(Boolean).join(" · ");
+  if (topbarActions && !document.querySelector(".user-chip")) {
+    const displayName = sessionUser?.name || "Lihat-lihat dulu";
+    const initials = sessionUser
+      ? displayName
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((part) => part.charAt(0).toUpperCase())
+          .join("")
+      : "T";
+    const accountDetail = sessionUser
+      ? [
+          isAdmin ? "Admin" : "Mahasiswa",
+          sessionUser.nim || (sessionUser.username ? `@${sessionUser.username}` : ""),
+        ].filter(Boolean).join(" · ")
+      : "Login untuk pinjam alat";
     const chip = document.createElement("section");
     chip.className = "user-chip";
-    chip.setAttribute("aria-label", `Akun aktif: ${sessionUser.name}, ${accountDetail}`);
+    chip.setAttribute(
+      "aria-label",
+      sessionUser
+        ? `Akun aktif: ${displayName}, ${accountDetail}`
+        : "Mode tamu. Login untuk mengajukan peminjaman.",
+    );
     chip.innerHTML = `
       <span class="user-avatar" aria-hidden="true">${escapeHtml(initials)}</span>
       <span class="user-meta">
-        <small class="user-eyebrow">Akun aktif</small>
-        <strong>${escapeHtml(sessionUser.name)}</strong>
+        <small class="user-eyebrow">${sessionUser ? "Akun aktif" : "Mode tamu"}</small>
+        <strong>${escapeHtml(displayName)}</strong>
         <small>${escapeHtml(accountDetail)}</small>
       </span>
-      <button class="mini-button logout-button" type="button" id="logoutButton">Keluar</button>`;
+      ${sessionUser
+        ? '<button class="mini-button logout-button" type="button" id="logoutButton">Keluar</button>'
+        : `<a class="mini-button logout-button login-button" href="login.html?next=${encodeURIComponent(currentPage)}">Masuk</a>`}`;
     if (searchButton?.parentElement === topbarActions) {
       searchButton.after(chip);
     } else {
       topbarActions.prepend(chip);
     }
-    chip.querySelector("#logoutButton").addEventListener("click", async () => {
+    chip.querySelector("#logoutButton")?.addEventListener("click", async () => {
       try {
         await apiRequest("?resource=auth", {
           method: "POST",
@@ -1344,7 +1385,7 @@ function setupUserChrome() {
         // Mode demo: cukup hapus sesi lokal.
       }
       sessionStorage.removeItem(SESSION_KEY);
-      window.location.replace("login.html");
+      window.location.replace("index.html");
     });
   }
   if (elements.borrowerName && sessionUser && !isAdmin) {

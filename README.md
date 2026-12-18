@@ -32,12 +32,14 @@ yang terlambat secara otomatis.
 - Logo utama LabKu berbentuk monitor komputer dengan jalur sirkuit huruf L,
   tersedia sebagai `assets/logo.svg` dan favicon
 - Seluruh ikon antarmuka memakai SVG garis yang konsisten, tanpa emoji
-- Landing page + login di `login.html` dengan dua peran:
-  mahasiswa dan admin
+- Saat pertama dibuka, pengguna langsung masuk halaman utama dan bisa
+  melihat dashboard, kalender, katalog, serta riwayat sebagai tamu;
+  login baru diminta saat mengajukan peminjaman atau membuka Panel Admin
+- Halaman login di `login.html` dengan dua peran: mahasiswa dan admin
 - Pendaftaran akun mahasiswa di `register.html` (nama, NIM, username,
   password); akun admin tidak bisa daftar bebas
-- Informasi akun aktif tampil jelas di samping pencarian cepat, lengkap
-  dengan nama, peran, NIM/username, dan tombol keluar
+- Informasi akun aktif atau mode tamu tampil jelas di samping pencarian
+  cepat, lengkap dengan tombol masuk/keluar
 - Setiap menu punya halaman sendiri: `index.html` (Dashboard),
   `kalender.html`, `alat.html`, `pinjam.html`, `riwayat.html`,
   dan `admin.html` (Panel Admin, khusus admin)
@@ -88,8 +90,8 @@ Di GitHub Pages aplikasi tetap bisa dibuka sebagai demo lokal.
 1. Nyalakan **Apache** dan **MySQL** di XAMPP.
 2. Salin folder projek ke `C:\xampp\htdocs\labku-train4best`.
 3. Buka `http://localhost/phpmyadmin`, lalu impor file `database.sql`.
-4. Buka `http://localhost/labku-train4best`.
-5. Indikator di sidebar harus berubah menjadi **Terhubung ke MySQL**.
+4. Buka `http://localhost/labku-train4best`. Halaman utama langsung
+   tampil sebagai tamu; login diminta saat mengajukan peminjaman.
 
 Konfigurasi bawaan `config.php` untuk XAMPP adalah host `127.0.0.1`,
 database `labku`, user `root`, dan password kosong. Di hosting asli,
@@ -140,7 +142,8 @@ labku-train4best/
 
 Penjelasan file:
 
-- `login.html` — landing page dan login mahasiswa/admin
+- `login.html` — login mahasiswa/admin saat mengajukan peminjaman atau
+  membuka Panel Admin
 - `register.html` — pendaftaran akun mahasiswa
 - `admin.html` — panel admin untuk mengelola data alat
 - `index.html` — halaman Dashboard
@@ -182,8 +185,8 @@ Penjelasan file:
 2. Buat database MySQL di panel hosting.
 3. Impor `database.sql` melalui phpMyAdmin.
 4. Atur environment variable database sesuai kredensial hosting.
-5. Buka domain projek, masuk lewat `login.html`, lalu pastikan dashboard
-   dan data alat tampil.
+5. Buka domain projek dan pastikan halaman utama langsung tampil
+   sebagai tamu, lalu coba login saat mengajukan peminjaman.
 
 ### GitHub Pages (mode demo)
 
@@ -226,9 +229,11 @@ Projek pelatihan pemrograman web Train4best
 | Admin | `admin` | `admin123` |
 | Mahasiswa | `rahmat` | `user123` |
 
-- Mahasiswa bisa daftar sendiri lewat `register.html`, lalu melihat
-  katalog, meminjam alat, dan melihat riwayat. Username/NIM yang
-  sudah terdaftar ditolak.
+- Tamu bisa melihat halaman utama, kalender, katalog, dan riwayat
+  tanpa login; NIM pada riwayat tamu ditampilkan tersamar. Mengajukan
+  peminjaman tetap wajib login.
+- Mahasiswa bisa daftar sendiri lewat `register.html`, lalu meminjam
+  alat. Username/NIM yang sudah terdaftar ditolak.
 - Admin punya Panel Admin untuk tambah/edit/hapus alat, serta bisa
   menandai pengembalian dan menghapus riwayat peminjaman.
 - Di XAMPP, login diverifikasi ke tabel `users` di MySQL

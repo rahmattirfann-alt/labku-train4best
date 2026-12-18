@@ -1003,6 +1003,7 @@ main > .section:first-child { padding-top: clamp(2rem, 5vw, 3.5rem); }
   letter-spacing: .09em; text-transform: uppercase;
 }
 .logout-button { min-height: 40px; border-radius: 999px; padding-inline: .8rem; }
+.login-button { display: inline-flex; align-items: center; text-decoration: none; }
 .admin-layout {
   display: grid; gap: 1.25rem; margin-top: 1.25rem;
   grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); align-items: start;
