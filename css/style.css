@@ -934,3 +934,15 @@ kbd {
 .tool-visual.multimedia { --tool-accent: #93c5fd; background-image: linear-gradient(rgba(147,197,253,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(147,197,253,.12) 1px, transparent 1px); }
 .tool-visual svg { stroke: var(--tool-accent); stroke-width: 2.6; }
 .dialog-visual svg { stroke: var(--tool-accent); }
+
+.database-status {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.32rem 0.65rem; border: 1px solid var(--border);
+  border-radius: 999px; background: var(--surface); color: var(--muted);
+  font-size: 0.78rem; font-weight: 850;
+}
+.database-status::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--amber);
+}
+.database-status.connected { color: var(--green); }
+.database-status.connected::before { background: var(--green); }

@@ -45,7 +45,10 @@ yang terlambat secara otomatis.
 - Tombol melayang **Pinjam** di HP dan ekspor laporan CSV
 - Tombol dan area sentuh minimal 44px, fokus keyboard terlihat, dan
   status memakai ikon plus teks
-- Data tersimpan di browser menggunakan `localStorage`
+- Database **MySQL** untuk data alat dan peminjaman, diakses frontend
+  melalui API JSON **PHP** (`api.php`) dengan PDO prepared statement
+- Mode demo `localStorage` otomatis hanya sebagai fallback di GitHub Pages
+  atau saat API database belum tersedia
 - Tampilan responsif untuk laptop dan HP
 - Tombol reset untuk mengembalikan data demo
 
@@ -54,17 +57,34 @@ yang terlambat secara otomatis.
 - HTML5
 - CSS3
 - JavaScript
-- `localStorage` untuk penyimpanan data di browser
+- PHP 8 dengan PDO
+- MySQL / MariaDB
+- `localStorage` hanya untuk fallback demo dan menyimpan tema
 
-Projek ini tidak membutuhkan server atau database, sehingga dapat
-dipublikasikan secara gratis menggunakan GitHub Pages.
+GitHub Pages hanya menjalankan file statis, jadi versi database penuh
+harus dijalankan di XAMPP atau hosting yang mendukung PHP + MySQL.
+Di GitHub Pages aplikasi tetap bisa dibuka sebagai demo lokal.
 
 ## Cara Menjalankan di Laptop
 
-### Cara paling sederhana
+### Cara paling sederhana (mode demo)
 
 1. Unduh atau clone repository ini.
 2. Buka file `index.html` menggunakan browser.
+3. Tanpa server PHP, aplikasi otomatis memakai data demo lokal.
+
+### Menjalankan database PHP + MySQL di XAMPP
+
+1. Nyalakan **Apache** dan **MySQL** di XAMPP.
+2. Salin folder projek ke `C:\xampp\htdocs\labku-train4best`.
+3. Buka `http://localhost/phpmyadmin`, lalu impor file `database.sql`.
+4. Buka `http://localhost/labku-train4best`.
+5. Indikator di sidebar harus berubah menjadi **Terhubung ke MySQL**.
+
+Konfigurasi bawaan `config.php` untuk XAMPP adalah host `127.0.0.1`,
+database `labku`, user `root`, dan password kosong. Di hosting asli,
+atur kredensial lewat environment variable `DB_HOST`, `DB_PORT`,
+`DB_NAME`, `DB_USER`, dan `DB_PASS`; jangan menulis password asli ke repo.
 
 ### Menggunakan VS Code Live Server
 
@@ -87,6 +107,9 @@ Setelah itu buka `index.html` di browser.
 ```text
 labku-train4best/
 ├── index.html
+├── api.php
+├── config.php
+├── database.sql
 ├── assets/
 │   ├── logo.svg
 │   └── favicon.svg
@@ -101,24 +124,46 @@ labku-train4best/
 Penjelasan file:
 
 - `index.html` — struktur, isi halaman, dan sprite ikon SVG
+- `api.php` — API JSON untuk membaca alat, membuat peminjaman,
+  menandai kembali, dan menghapus peminjaman
+- `config.php` — konfigurasi koneksi MySQL dari environment variable
+- `database.sql` — skema tabel `tools` dan `loans` beserta data awal
 - `assets/logo.svg` — logo utama LabKu
 - `assets/favicon.svg` — ikon tab browser
 - `css/style.css` — tampilan, warna, layout, dan responsivitas
-- `js/app.js` — data alat, logika peminjaman, filter, validasi, dan
-  penyimpanan `localStorage`
+- `js/app.js` — logika peminjaman, filter, validasi, koneksi API PHP,
+  dan fallback demo `localStorage`
 - `README.md` — dokumentasi projek
 
 ## Cara Kerja Singkat
 
-1. Data alat disimpan dalam array `tools` di `js/app.js`.
-2. Data peminjaman disimpan dalam array `loans`.
-3. Stok tersedia dihitung dari stok total dikurangi peminjaman aktif.
-4. Status terlambat ditentukan dengan membandingkan tanggal kembali
+1. Data alat disimpan di tabel MySQL `tools`.
+2. Data peminjaman disimpan di tabel MySQL `loans` dan terhubung ke
+   alat melalui foreign key `tool_id`.
+3. Frontend mengambil dan mengubah data melalui `api.php`.
+4. Saat peminjaman dibuat, PHP memeriksa stok di dalam transaksi
+   database agar dua peminjaman bersamaan tidak melewati stok.
+5. Stok tersedia dihitung dari stok total dikurangi peminjaman yang
+   `returned_at`-nya masih kosong.
+6. Status terlambat ditentukan dengan membandingkan tanggal kembali
    dengan tanggal hari ini.
-5. Setiap perubahan data disimpan ke `localStorage`, sehingga data
-   tetap ada setelah halaman dimuat ulang di browser yang sama.
+7. Jika API tidak tersedia, misalnya di GitHub Pages, frontend memakai
+   data demo `localStorage` di browser masing-masing.
 
-## Publikasi dengan GitHub Pages
+## Publikasi
+
+### Hosting PHP + MySQL (versi database penuh)
+
+1. Unggah seluruh file projek ke hosting yang mendukung PHP dan MySQL.
+2. Buat database MySQL di panel hosting.
+3. Impor `database.sql` melalui phpMyAdmin.
+4. Atur environment variable database sesuai kredensial hosting.
+5. Buka domain projek dan pastikan indikator **Terhubung ke MySQL** muncul.
+
+### GitHub Pages (mode demo)
+
+GitHub Pages tidak menjalankan PHP, jadi alamat Pages hanya menampilkan
+mode demo lokal. Langkah mengaktifkannya:
 
 1. Buka repository di GitHub.
 2. Masuk ke **Settings**.
@@ -138,8 +183,6 @@ https://rahmattirfann-alt.github.io/labku-train4best/
 ## Pengembangan Selanjutnya
 
 - Login mahasiswa dan admin laboratorium
-- Database MySQL
-- Backend PHP atau Node.js
 - CRUD data alat oleh admin
 - Notifikasi pengingat pengembalian
 - Laporan peminjaman dalam format PDF

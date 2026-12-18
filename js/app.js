@@ -1,11 +1,14 @@
 // LabKu — Sistem Peminjaman Alat Lab Kampus
-// Data peminjaman dan tema disimpan di localStorage browser, jadi projek
-// ini bisa berjalan tanpa server dan dipublikasikan lewat GitHub Pages.
+// Di hosting PHP, data alat dan peminjaman dibaca dari MySQL lewat api.php.
+// Di GitHub Pages (tanpa PHP), aplikasi otomatis memakai mode demo
+// localStorage agar tetap bisa dibuka dan dipresentasikan.
 
 const STORAGE_KEY = "labku-loans-v1";
 const THEME_KEY = "labku-theme-v2";
+const API_BASE = window.LABKU_API_BASE || "api.php";
+let apiMode = false;
 
-const tools = [
+let tools = [
   { id: "laptop", name: "Laptop ASUS Vivobook", category: "Komputer", total: 10, condition: "Baik", icon: "laptop", description: "Untuk praktikum pemrograman dan presentasi." },
   { id: "proyektor", name: "Proyektor Epson", category: "Multimedia", total: 4, condition: "Baik", icon: "projector", description: "Untuk presentasi kelas dan seminar." },
   { id: "router", name: "Router MikroTik", category: "Jaringan", total: 8, condition: "Baik", icon: "router", description: "Untuk praktikum konfigurasi jaringan." },
@@ -113,6 +116,7 @@ const elements = {
   loanCards: document.querySelector("#loanCards"),
   loanEmpty: document.querySelector("#loanEmpty"),
   resetButton: document.querySelector("#resetButton"),
+  databaseStatus: document.querySelector("#databaseStatus"),
   toast: document.querySelector("#toast"),
   toastMessage: document.querySelector("#toastMessage"),
   toastUndoButton: document.querySelector("#toastUndoButton"),
@@ -202,7 +206,60 @@ function loadLoans() {
 }
 
 function saveLoans() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));
+  if (apiMode) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));
+  } catch {
+    // Mode demo tetap berjalan walaupun localStorage tidak tersedia.
+  }
+}
+
+async function apiRequest(path, options = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      signal: controller.signal,
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || !payload?.ok) {
+      throw new Error(payload?.message || "API database tidak tersedia.");
+    }
+    return payload.data;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function initializeDatabase() {
+  try {
+    const [remoteTools, remoteLoans] = await Promise.all([
+      apiRequest("?resource=tools"),
+      apiRequest("?resource=loans"),
+    ]);
+    if (!Array.isArray(remoteTools) || !Array.isArray(remoteLoans) || !remoteTools.length) {
+      throw new Error("Data database kosong.");
+    }
+    tools = remoteTools;
+    remoteTools.forEach((tool) => {
+      if (tool.specs) toolSpecs[tool.id] = tool.specs;
+    });
+    loans = remoteLoans;
+    apiMode = true;
+    if (elements.databaseStatus) {
+      elements.databaseStatus.textContent = "Terhubung ke MySQL";
+      elements.databaseStatus.classList.add("connected");
+    }
+    elements.resetButton.hidden = true;
+    render();
+  } catch {
+    apiMode = false;
+    if (elements.databaseStatus) {
+      elements.databaseStatus.textContent = "Mode demo lokal";
+    }
+  }
 }
 
 function getTool(toolId) {
@@ -1015,7 +1072,7 @@ elements.prevStepButton.addEventListener("click", () => {
 elements.borrowForm.addEventListener("input", updateSummary);
 elements.borrowForm.addEventListener("change", updateSummary);
 
-elements.borrowForm.addEventListener("submit", (event) => {
+elements.borrowForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   for (const step of [1, 2, 3]) {
@@ -1026,7 +1083,7 @@ elements.borrowForm.addEventListener("submit", (event) => {
   }
 
   const tool = getTool(elements.toolSelect.value);
-  loans.unshift({
+  const newLoan = {
     id: crypto.randomUUID(),
     borrowerName: elements.borrowerName.value.trim(),
     borrowerId: elements.borrowerId.value.trim(),
@@ -1035,7 +1092,20 @@ elements.borrowForm.addEventListener("submit", (event) => {
     returnDate: elements.returnDate.value,
     purpose: elements.purpose.value.trim(),
     returned: false,
-  });
+  };
+
+  try {
+    const savedLoan = apiMode
+      ? await apiRequest("?resource=loans", {
+          method: "POST",
+          body: JSON.stringify(newLoan),
+        })
+      : newLoan;
+    loans.unshift(savedLoan);
+  } catch (error) {
+    showToast(error.message || "Peminjaman gagal disimpan ke database.");
+    return;
+  }
 
   saveLoans();
   elements.borrowForm.reset();
@@ -1047,7 +1117,7 @@ elements.borrowForm.addEventListener("submit", (event) => {
   document.querySelector("#riwayat").scrollIntoView({ behavior: "smooth" });
 });
 
-function handleLoanAction(event) {
+async function handleLoanAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
 
@@ -1055,16 +1125,34 @@ function handleLoanAction(event) {
   if (loanIndex < 0) return;
   const loan = loans[loanIndex];
 
-  if (button.dataset.action === "return") {
-    loan.returned = true;
-    deletedLoan = null;
-    showToast("Alat berhasil ditandai sudah kembali.");
-  }
+  try {
+    if (button.dataset.action === "return") {
+      if (apiMode) {
+        const updated = await apiRequest(`?resource=loans&id=${encodeURIComponent(loan.id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ action: "return" }),
+        });
+        loans[loanIndex] = updated;
+      } else {
+        loan.returned = true;
+      }
+      deletedLoan = null;
+      showToast("Alat berhasil ditandai sudah kembali.");
+    }
 
-  if (button.dataset.action === "delete") {
-    deletedLoan = { loan, index: loanIndex };
-    loans.splice(loanIndex, 1);
-    showToast("Data peminjaman dihapus.", true);
+    if (button.dataset.action === "delete") {
+      if (apiMode) {
+        await apiRequest(`?resource=loans&id=${encodeURIComponent(loan.id)}`, {
+          method: "DELETE",
+        });
+      }
+      deletedLoan = { loan, index: loanIndex };
+      loans.splice(loanIndex, 1);
+      showToast("Data peminjaman dihapus.", true);
+    }
+  } catch (error) {
+    showToast(error.message || "Perubahan gagal disimpan ke database.");
+    return;
   }
 
   saveLoans();
@@ -1074,9 +1162,31 @@ function handleLoanAction(event) {
 elements.loanTableBody.addEventListener("click", handleLoanAction);
 elements.loanCards.addEventListener("click", handleLoanAction);
 
-elements.toastUndoButton.addEventListener("click", () => {
+elements.toastUndoButton.addEventListener("click", async () => {
   if (!deletedLoan) return;
-  loans.splice(Math.min(deletedLoan.index, loans.length), 0, deletedLoan.loan);
+  const restored = deletedLoan.loan;
+  if (apiMode) {
+    try {
+      const recreated = await apiRequest("?resource=loans", {
+        method: "POST",
+        body: JSON.stringify(restored),
+      });
+      if (restored.returned) {
+        const returnedAgain = await apiRequest(
+          `?resource=loans&id=${encodeURIComponent(recreated.id)}`,
+          { method: "PATCH", body: JSON.stringify({ action: "return" }) },
+        );
+        loans.splice(Math.min(deletedLoan.index, loans.length), 0, returnedAgain);
+      } else {
+        loans.splice(Math.min(deletedLoan.index, loans.length), 0, recreated);
+      }
+    } catch (error) {
+      showToast(error.message || "Data gagal dikembalikan ke database.");
+      return;
+    }
+  } else {
+    loans.splice(Math.min(deletedLoan.index, loans.length), 0, restored);
+  }
   deletedLoan = null;
   saveLoans();
   render();
@@ -1084,6 +1194,10 @@ elements.toastUndoButton.addEventListener("click", () => {
 });
 
 elements.resetButton.addEventListener("click", () => {
+  if (apiMode) {
+    showToast("Reset demo dimatikan saat terhubung ke MySQL.");
+    return;
+  }
   loans = createSeedLoans();
   deletedLoan = null;
   saveLoans();
@@ -1096,3 +1210,4 @@ setDefaultDates();
 saveLoans();
 goToStep(1);
 render();
+initializeDatabase();
