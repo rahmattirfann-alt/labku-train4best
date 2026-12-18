@@ -1295,7 +1295,9 @@ function renderAdmin() {
   const tableBody = document.querySelector("#adminToolTableBody");
   if (!tableBody) return;
   if (!isAdmin) {
-    window.location.replace("index.html");
+    // Tamu sudah diarahkan ke login di awal script; mahasiswa yang
+    // sudah login tapi bukan admin dikembalikan ke halaman utama.
+    if (sessionUser) window.location.replace("index.html");
     return;
   }
   document.querySelector("#adminStatTools").textContent = tools.length;
