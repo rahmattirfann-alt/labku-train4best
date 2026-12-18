@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LabKu — aplikasi web peminjaman alat laboratorium kampus." />
+  <title>LabKu — Peminjaman Alat Lab Kampus</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="LabKu">
+      <span class="brand-mark" aria-hidden="true">L</span>
+      <span>
+        <strong>LabKu</strong>
+        <small>Peminjaman Alat Lab</small>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#alat">Alat</a>
+      <a href="#pinjam">Pinjam</a>
+      <a href="#riwayat">Riwayat</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Projek Pelatihan Pemrograman Web Train4best</p>
+        <h1>Pinjam alat lab tanpa drama antre dan catat manual.</h1>
+        <p class="hero-text">
+          LabKu membantu mahasiswa melihat stok alat, mengajukan peminjaman,
+          dan memantau pengembalian dalam satu halaman web.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#pinjam">Ajukan Peminjaman</a>
+          <a class="button ghost" href="#alat">Lihat Alat Tersedia</a>
+        </div>
+      </div>
+      <div class="hero-card" aria-label="Ringkasan singkat">
+        <span class="hero-card-label">Status hari ini</span>
+        <strong id="heroAvailable">-</strong>
+        <span>unit alat siap dipinjam</span>
+        <div class="hero-progress" aria-hidden="true"><span id="heroProgress"></span></div>
+        <small id="heroSummary">Memuat data alat...</small>
+      </div>
+    </section>
+
+    <section id="dashboard" class="section" aria-labelledby="dashboardTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Dashboard</p>
+          <h2 id="dashboardTitle">Ringkasan Lab</h2>
+        </div>
+        <button id="resetButton" class="button small ghost" type="button">Reset Data Demo</button>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span>Total Alat</span>
+          <strong id="statTotal">0</strong>
+          <small>semua unit terdaftar</small>
+        </article>
+        <article class="stat-card accent">
+          <span>Tersedia</span>
+          <strong id="statAvailable">0</strong>
+          <small>siap dipinjam sekarang</small>
+        </article>
+        <article class="stat-card">
+          <span>Sedang Dipinjam</span>
+          <strong id="statBorrowed">0</strong>
+          <small>peminjaman masih aktif</small>
+        </article>
+        <article class="stat-card danger">
+          <span>Terlambat</span>
+          <strong id="statOverdue">0</strong>
+          <small>melewati tanggal kembali</small>
+        </article>
+      </div>
+    </section>
+
+    <section id="alat" class="section" aria-labelledby="toolsTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Katalog</p>
+          <h2 id="toolsTitle">Daftar Alat</h2>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="search-box">
+          <span class="sr-only">Cari alat</span>
+          <input id="searchInput" type="search" placeholder="Cari nama alat..." autocomplete="off" />
+        </label>
+        <label>
+          <span class="sr-only">Filter kategori</span>
+          <select id="categoryFilter">
+            <option value="semua">Semua Kategori</option>
+            <option value="Komputer">Komputer</option>
+            <option value="Jaringan">Jaringan</option>
+            <option value="Elektronik">Elektronik</option>
+            <option value="Multimedia">Multimedia</option>
+          </select>
+        </label>
+        <label>
+          <span class="sr-only">Filter ketersediaan</span>
+          <select id="availabilityFilter">
+            <option value="semua">Semua Status</option>
+            <option value="tersedia">Tersedia</option>
+            <option value="habis">Habis Dipinjam</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="toolGrid" class="tool-grid"></div>
+      <p id="toolEmpty" class="empty-state" hidden>Tidak ada alat yang cocok dengan pencarian/filter kamu.</p>
+    </section>
+
+    <section id="pinjam" class="section split" aria-labelledby="borrowTitle">
+      <div>
+        <p class="eyebrow">Formulir</p>
+        <h2 id="borrowTitle">Ajukan Peminjaman</h2>
+        <p class="muted">
+          Isi data di samping. Stok alat akan berkurang otomatis dan data
+          tersimpan di browser memakai <code>localStorage</code>.
+        </p>
+        <ul class="check-list">
+          <li>Validasi nama, NIM, dan tanggal kembali</li>
+          <li>Pilihan alat hanya menampilkan stok yang tersedia</li>
+          <li>Status terlambat terdeteksi otomatis</li>
+        </ul>
+      </div>
+
+      <form id="borrowForm" class="card form-card" novalidate>
+        <label>
+          Nama Mahasiswa
+          <input id="borrowerName" name="borrowerName" type="text" placeholder="Contoh: Rahmat Irfan" required />
+        </label>
+
+        <label>
+          NIM
+          <input id="borrowerId" name="borrowerId" type="text" inputmode="numeric" placeholder="Contoh: 422510175" required />
+        </label>
+
+        <label>
+          Alat yang Dipinjam
+          <select id="toolSelect" name="toolId" required></select>
+        </label>
+
+        <div class="form-row">
+          <label>
+            Tanggal Pinjam
+            <input id="borrowDate" name="borrowDate" type="date" required />
+          </label>
+          <label>
+            Tanggal Kembali
+            <input id="returnDate" name="returnDate" type="date" required />
+          </label>
+        </div>
+
+        <label>
+          Keperluan
+          <textarea id="purpose" name="purpose" rows="3" placeholder="Contoh: Praktikum konfigurasi router" required></textarea>
+        </label>
+
+        <p id="formError" class="form-error" role="alert" hidden></p>
+        <button class="button primary full" type="submit">Simpan Peminjaman</button>
+      </form>
+    </section>
+
+    <section id="riwayat" class="section" aria-labelledby="historyTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Monitoring</p>
+          <h2 id="historyTitle">Riwayat Peminjaman</h2>
+        </div>
+        <label>
+          <span class="sr-only">Filter status peminjaman</span>
+          <select id="loanFilter">
+            <option value="semua">Semua Status</option>
+            <option value="dipinjam">Sedang Dipinjam</option>
+            <option value="terlambat">Terlambat</option>
+            <option value="kembali">Sudah Kembali</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="table-wrap card">
+        <table>
+          <thead>
+            <tr>
+              <th>Peminjam</th>
+              <th>Alat</th>
+              <th>Pinjam</th>
+              <th>Kembali</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="loanTableBody"></tbody>
+        </table>
+        <p id="loanEmpty" class="empty-state" hidden>Belum ada data peminjaman untuk filter ini.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>LabKu</strong>
+    <span>Projek web HTML, CSS, dan JavaScript untuk pelatihan Train4best.</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
