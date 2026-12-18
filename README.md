@@ -99,8 +99,12 @@ Di GitHub Pages aplikasi tetap bisa dibuka sebagai demo lokal.
 
 Konfigurasi bawaan `config.php` untuk XAMPP adalah host `127.0.0.1`,
 database `labku`, user `root`, dan password kosong. Di hosting asli,
-atur kredensial lewat environment variable `DB_HOST`, `DB_PORT`,
-`DB_NAME`, `DB_USER`, dan `DB_PASS`; jangan menulis password asli ke repo.
+salin `config.local.example.php` menjadi `config.local.php` lalu isi
+kredensial database hosting di file itu, atau atur environment variable
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, dan `DB_PASS`.
+`config.local.php` tidak ikut repository dan ZIP pembaruan, jadi update
+folder berikutnya tidak menimpa kredensial hosting. Jangan menulis
+password asli ke repo.
 
 ### Menggunakan VS Code Live Server
 
@@ -186,11 +190,17 @@ Penjelasan file:
 ### Hosting PHP + MySQL (versi database penuh)
 
 1. Unggah seluruh file aplikasi ke hosting yang mendukung PHP dan MySQL.
-2. Buat database MySQL di panel hosting.
-3. Impor `database.sql` melalui phpMyAdmin.
-4. Atur environment variable database sesuai kredensial hosting.
-5. Buka domain aplikasi dan pastikan halaman utama langsung tampil
+2. Buat database dan user MySQL di panel hosting, lalu catat nama
+   database, username, dan password yang dibuat panel.
+3. Impor `database.sql` ke database itu melalui phpMyAdmin.
+4. Salin `config.local.example.php` menjadi `config.local.php` di folder
+   aplikasi hosting, lalu isi nama database, username, dan password dari
+   panel. File ini jangan diunggah ke GitHub.
+5. Buka `api.php?resource=tools` di domain aplikasi; respons
+   `{"ok":true,...}` berarti database sudah terhubung.
+6. Buka domain aplikasi dan pastikan halaman utama langsung tampil
    sebagai tamu, lalu coba login saat mengajukan peminjaman.
+7. Segera ganti password admin bawaan setelah database terhubung.
 
 ### GitHub Pages (mode demo)
 

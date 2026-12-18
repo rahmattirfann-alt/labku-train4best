@@ -8,3 +8,6 @@ Thumbs.db
 
 # Log
 *.log
+
+# Kredensial database hosting lokal
+config.local.php
