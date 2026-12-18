@@ -41,6 +41,9 @@ yang terlambat secara otomatis.
   pengunjung yang belum masuk hanya melihat tombol **Masuk**
 - Footer profesional dengan navigasi, layanan, akun, dan hak cipta
   tampil di setiap halaman
+- Tampilan responsif untuk HP: topbar ringkas, statistik dua kolom,
+  chip filter dan kalender bisa digeser, kartu alat satu kolom,
+  navigasi bawah, serta form dan footer yang menyesuaikan layar kecil
 - Setiap menu punya halaman sendiri: `index.html` (Dashboard),
   `kalender.html`, `alat.html`, `pinjam.html`, `riwayat.html`,
   dan `admin.html` (Panel Admin, khusus admin)
