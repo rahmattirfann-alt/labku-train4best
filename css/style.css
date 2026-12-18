@@ -935,17 +935,6 @@ kbd {
 .tool-visual svg { stroke: var(--tool-accent); stroke-width: 2.6; }
 .dialog-visual svg { stroke: var(--tool-accent); }
 
-.database-status {
-  display: inline-flex; align-items: center; gap: 0.45rem;
-  padding: 0.32rem 0.65rem; border: 1px solid var(--border);
-  border-radius: 999px; background: var(--surface); color: var(--muted);
-  font-size: 0.78rem; font-weight: 850;
-}
-.database-status::before {
-  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--amber);
-}
-.database-status.connected { color: var(--green); }
-.database-status.connected::before { background: var(--green); }
 
 .side-nav a.active, .bottom-nav a.active {
   background: var(--accent-soft); color: var(--accent-dark);

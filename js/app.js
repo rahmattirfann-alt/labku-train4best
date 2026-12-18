@@ -116,7 +116,6 @@ const elements = {
   loanCards: document.querySelector("#loanCards"),
   loanEmpty: document.querySelector("#loanEmpty"),
   resetButton: document.querySelector("#resetButton"),
-  databaseStatus: document.querySelector("#databaseStatus"),
   toast: document.querySelector("#toast"),
   toastMessage: document.querySelector("#toastMessage"),
   toastUndoButton: document.querySelector("#toastUndoButton"),
@@ -252,17 +251,10 @@ async function initializeDatabase() {
     });
     loans = remoteLoans;
     apiMode = true;
-    if (elements.databaseStatus) {
-      elements.databaseStatus.textContent = "Terhubung ke MySQL";
-      elements.databaseStatus.classList.add("connected");
-    }
     if (elements.resetButton) elements.resetButton.hidden = true;
     render();
   } catch {
     apiMode = false;
-    if (elements.databaseStatus) {
-      elements.databaseStatus.textContent = "Mode demo lokal";
-    }
   }
 }
 
